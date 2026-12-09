@@ -11,3 +11,6 @@ public/*_backup.*
 
 # Supabase CLI temp files
 supabase/.temp/
+
+.vercel
+.env*

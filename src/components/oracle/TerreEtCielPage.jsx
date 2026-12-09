@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import { CardBackArt, CardMediteArt, CardOuiArt } from './CardArtwork'
 import CelestialCanvas from './CelestialCanvas'
 import OracleAdSlot from './OracleAdSlot'
+import OracleSoundButton from './OracleSoundButton'
 import { playMediteReveal, playOuiReveal, playShuffleChime } from './oracleAudio'
+import { useOracleSound } from './useOracleSound'
 import './TerreEtCiel.css'
 
 const OUI_WHISPERS = [
@@ -68,7 +70,7 @@ export default function TerreEtCielPage() {
   const [phase, setPhase] = useState('idle') // 'idle' | 'shuffling' | 'revealed'
   const [result, setResult] = useState(null)
   const [history, setHistory] = useState([])
-  const [soundEnabled, setSoundEnabled] = useState(true)
+  const { soundEnabled, ambientPlaying, toggleSound } = useOracleSound()
   const [mobileAdVisible, setMobileAdVisible] = useState(true)
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 })
 
@@ -188,7 +190,7 @@ export default function TerreEtCielPage() {
 
       {/* En-tête minimaliste */}
       <header className="tc-header">
-        <div className="tc-brand">
+        <Link to="/oracle" className="tc-brand oc-brand-link" style={{ textDecoration: 'none' }}>
           <span className="tc-brand-sigil" aria-hidden="true">
             ☀
           </span>
@@ -196,19 +198,10 @@ export default function TerreEtCielPage() {
           <span className="tc-brand-sep" aria-hidden="true">
             ·
           </span>
-          <span className="tc-brand-tag">Oracle Secret</span>
-        </div>
+          <span className="tc-brand-tag">L’Oracle</span>
+        </Link>
 
-        <button
-          type="button"
-          className="tc-sound-btn"
-          onClick={() => setSoundEnabled((v) => !v)}
-          aria-pressed={soundEnabled}
-          title={soundEnabled ? 'Couper les sons rituels' : 'Activer les sons rituels'}
-        >
-          <span aria-hidden="true">{soundEnabled ? '♪' : '✕'}</span>
-          <span>{soundEnabled ? 'Son actif' : 'Muet'}</span>
-        </button>
+        <OracleSoundButton soundEnabled={soundEnabled} ambientPlaying={ambientPlaying} onToggle={toggleSound} />
       </header>
 
       {/* 1. Bannière publicitaire haute (Leaderboard 728x90 / Mobile 320x50) */}
@@ -425,13 +418,12 @@ export default function TerreEtCielPage() {
             </div>
 
             {/* Teaser élégant pour la future V2 : Oracle Gé + Tirage en croix + IA + Stripe 0,99€ */}
-            <Link to="/terre-et-ciel/oracle" className="tc-v2-teaser tc-v2-link">
+            <Link to="/oracle/croix" className="tc-v2-teaser tc-v2-link">
               <div className="tc-v2-badge">Nouveau</div>
-              <h3>L’Oracle de Séléné · Tirage en Croix</h3>
+              <h3>Madame Irma · La Croix des 5 Tas</h3>
               <p>
-                Les 32 cartes de l’Oracle Terre &amp; Ciel, un tirage en croix et la lecture
-                complète de Séléné, notre voyante : atout, obstacle, évolution, issue et le cœur
-                de votre question.
+                Quinze cartes en cinq tas — Amour, Famille, Projets, Argent et Vous — et la
+                lecture complète de Madame Irma, tas par tas et carte par carte.
               </p>
               <span className="tc-v2-cta">Consulter l’Oracle →</span>
             </Link>

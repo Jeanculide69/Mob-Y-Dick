@@ -1,0 +1,266 @@
+/**
+ * oracle-reading — Supabase Edge Function
+ *
+ * Débloque la lecture complète « Madame Irma » de l'Oracle Terre & Ciel
+ * (page cachée /terre-et-ciel/oracle) : 0,99 € via Stripe, ou code promo.
+ *
+ * La lecture est GÉNÉRÉE ICI, côté serveur, par le moteur maison
+ * (_shared/oracle/irmaEngine.js) : impossible de l'obtenir sans payer.
+ *
+ * Promesse au visiteur : « 100 % anonyme, rien n'est sauvegardé ».
+ *   → la question, le tirage et le texte ne sont JAMAIS écrits en base.
+ *   → seul un journal anonyme `oracle_unlocks` (date, montant, code) est tenu.
+ *   → le tirage voyage dans les metadata du PaymentIntent le temps du paiement.
+ *
+ * ─── Actions (POST JSON avec `action`) ───
+ *   quote         { promoCode? }                → prix final + validité du code
+ *   create-intent { draw, promoCode? }          → PaymentIntent (prix calculé serveur)
+ *   unlock-paid   { paymentIntentId, question } → vérifie le paiement → lecture
+ *   unlock-free   { draw, question, promoCode } → code 100 % → lecture
+ *
+ * ─── Secrets requis (déjà présents pour stripe-donation) ───
+ *   STRIPE_SECRET_KEY
+ *
+ * ─── Deploy ───
+ *   supabase functions deploy oracle-reading --no-verify-jwt
+ *   (visiteurs anonymes : pas de JWT Supabase)
+ */
+// @ts-nocheck — environnement Deno Edge Function
+import { serve } from 'https://deno.land/std@0.224.0/http/server.ts'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
+import { readIrma } from '../_shared/oracle/irmaEngine.js'
+import { PILE_KEYS, sanitizeDraw } from '../_shared/oracle/oracleDraw.js'
+
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY')!
+const STRIPE_API = 'https://api.stripe.com/v1'
+
+const BASE_PRICE_CENTS = 99
+const STRIPE_MIN_CENTS = 50 // minimum Stripe en EUR
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
+
+const admin = () =>
+  createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+
+function toFormBody(params: Record<string, unknown>, prefix = ''): string {
+  const pairs: string[] = []
+  for (const [k, v] of Object.entries(params)) {
+    const key = prefix ? `${prefix}[${k}]` : k
+    if (v === null || v === undefined) continue
+    if (typeof v === 'object' && !Array.isArray(v)) pairs.push(toFormBody(v as Record<string, unknown>, key))
+    else pairs.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(v))}`)
+  }
+  return pairs.filter(Boolean).join('&')
+}
+
+async function stripeRequest(path: string, body?: Record<string, unknown>) {
+  const resp = await fetch(`${STRIPE_API}${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: {
+      Authorization: `Bearer ${STRIPE_SECRET_KEY}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: body ? toFormBody(body) : undefined,
+  })
+  const data = await resp.json()
+  if (!resp.ok) throw new Error(data.error?.message || `Stripe ${resp.status}`)
+  return data
+}
+
+// Tirage compact pour les metadata Stripe : "12,5r,33|8,41,2r|…" (ordre PILE_KEYS)
+function encodeDraw(draw) {
+  return PILE_KEYS.map((k) => draw.piles[k].map((c) => `${c.n}${c.r ? 'r' : ''}`).join(',')).join('|')
+}
+function decodeDraw(s: string) {
+  const groups = String(s || '').split('|')
+  if (groups.length !== PILE_KEYS.length) return null
+  const piles = {}
+  PILE_KEYS.forEach((k, i) => {
+    piles[k] = groups[i].split(',').map((t) => ({ n: parseInt(t, 10), r: t.endsWith('r') }))
+  })
+  return sanitizeDraw({ piles })
+}
+
+function cleanQuestion(q: unknown) {
+  return typeof q === 'string' ? q.trim().slice(0, 240) : ''
+}
+
+function cleanCode(c: unknown) {
+  return typeof c === 'string' ? c.trim().toUpperCase().slice(0, 32) : ''
+}
+
+/** Lit un code sans le consommer. */
+async function lookupPromo(supabase, code: string) {
+  if (!code) return { valid: false, reason: 'empty' }
+  const { data } = await supabase
+    .from('oracle_promo_codes')
+    .select('code, discount_percent, max_uses, uses_count, expires_at, is_active')
+    .eq('code', code)
+    .maybeSingle()
+  if (!data) return { valid: false, reason: 'unknown' }
+  if (!data.is_active) return { valid: false, reason: 'inactive' }
+  if (data.expires_at && new Date(data.expires_at) <= new Date()) return { valid: false, reason: 'expired' }
+  if (data.max_uses != null && data.uses_count >= data.max_uses) return { valid: false, reason: 'exhausted' }
+  return { valid: true, code: data.code, discountPercent: data.discount_percent }
+}
+
+function priceAfter(discountPercent: number) {
+  const raw = Math.round((BASE_PRICE_CENTS * (100 - discountPercent)) / 100)
+  if (raw <= 0) return 0
+  return Math.max(raw, STRIPE_MIN_CENTS)
+}
+
+const PROMO_MESSAGES = {
+  empty: 'Saisissez un code.',
+  unknown: 'Ce code n’existe pas.',
+  inactive: 'Ce code n’est plus actif.',
+  expired: 'Ce code a expiré.',
+  exhausted: 'Ce code a déjà été utilisé le nombre maximum de fois.',
+}
+
+serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+  if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' })
+
+  let body
+  try {
+    body = await req.json()
+  } catch {
+    return json(400, { error: 'invalid_json' })
+  }
+  const { action } = body
+  const supabase = admin()
+
+  // ── 1. QUOTE : prix final pour un code éventuel ──
+  if (action === 'quote') {
+    const code = cleanCode(body.promoCode)
+    if (!code) return json(200, { basePriceCents: BASE_PRICE_CENTS, priceCents: BASE_PRICE_CENTS, promo: null })
+    const promo = await lookupPromo(supabase, code)
+    if (!promo.valid) {
+      return json(200, {
+        basePriceCents: BASE_PRICE_CENTS,
+        priceCents: BASE_PRICE_CENTS,
+        promo: { code, valid: false, message: PROMO_MESSAGES[promo.reason] },
+      })
+    }
+    return json(200, {
+      basePriceCents: BASE_PRICE_CENTS,
+      priceCents: priceAfter(promo.discountPercent),
+      promo: { code: promo.code, valid: true, discountPercent: promo.discountPercent },
+    })
+  }
+
+  // ── 2. CREATE-INTENT : paiement Stripe (prix calculé ici, jamais par le client) ──
+  if (action === 'create-intent') {
+    const draw = sanitizeDraw(body.draw)
+    if (!draw) return json(400, { error: 'invalid_draw' })
+
+    let amount = BASE_PRICE_CENTS
+    let promoCode = ''
+    const code = cleanCode(body.promoCode)
+    if (code) {
+      const promo = await lookupPromo(supabase, code)
+      if (!promo.valid) return json(400, { error: 'invalid_promo', message: PROMO_MESSAGES[promo.reason] })
+      amount = priceAfter(promo.discountPercent)
+      promoCode = promo.code
+      if (amount === 0) return json(400, { error: 'use_free_unlock' })
+    }
+
+    try {
+      const intent = await stripeRequest('/payment_intents', {
+        amount,
+        currency: 'eur',
+        automatic_payment_methods: { enabled: true },
+        description: 'Lecture Oracle Terre & Ciel — Madame Irma (divertissement)',
+        statement_descriptor_suffix: 'ORACLE',
+        metadata: {
+          kind: 'oracle',
+          draw: encodeDraw(draw),
+          promo_code: promoCode,
+        },
+      })
+      return json(200, { clientSecret: intent.client_secret, paymentIntentId: intent.id, amountCents: amount })
+    } catch (err) {
+      return json(502, { error: 'stripe_create_failed', detail: String(err.message || err) })
+    }
+  }
+
+  // ── 3. UNLOCK-PAID : vérifie le paiement chez Stripe puis écrit la lecture ──
+  if (action === 'unlock-paid') {
+    const { paymentIntentId } = body
+    if (!paymentIntentId || typeof paymentIntentId !== 'string' || !paymentIntentId.startsWith('pi_')) {
+      return json(400, { error: 'missing_payment_intent_id' })
+    }
+    let intent
+    try {
+      intent = await stripeRequest(`/payment_intents/${encodeURIComponent(paymentIntentId)}`)
+    } catch (err) {
+      return json(502, { error: 'stripe_fetch_failed', detail: String(err.message || err) })
+    }
+    const md = intent.metadata || {}
+    if (md.kind !== 'oracle') return json(400, { error: 'wrong_intent_kind' })
+    if (intent.status !== 'succeeded') return json(402, { error: 'payment_not_succeeded', status: intent.status })
+    if (intent.currency !== 'eur') return json(400, { error: 'wrong_currency' })
+
+    const draw = decodeDraw(md.draw)
+    if (!draw) return json(400, { error: 'invalid_draw_metadata' })
+
+    // Journal anonyme (idempotent : un même paiement n'est compté qu'une fois)
+    const { error: insErr } = await supabase.from('oracle_unlocks').insert({
+      kind: 'paid',
+      amount_cents: intent.amount,
+      promo_code: md.promo_code || null,
+      payment_intent_id: intent.id,
+    })
+    if (!insErr && md.promo_code) {
+      await supabase.rpc('oracle_redeem_promo', { p_code: md.promo_code, p_force: true })
+    }
+    if (insErr && insErr.code !== '23505') console.error('[oracle] unlock log failed:', insErr.message)
+
+    const reading = readIrma({ draw, question: cleanQuestion(body.question) })
+    return json(200, { ok: true, reading, draw })
+  }
+
+  // ── 4. UNLOCK-FREE : code promo à 100 % ──
+  if (action === 'unlock-free') {
+    const draw = sanitizeDraw(body.draw)
+    if (!draw) return json(400, { error: 'invalid_draw' })
+    const code = cleanCode(body.promoCode)
+    const promo = await lookupPromo(supabase, code)
+    if (!promo.valid) return json(400, { error: 'invalid_promo', message: PROMO_MESSAGES[promo.reason] })
+    if (promo.discountPercent < 100) return json(400, { error: 'promo_not_free' })
+
+    // Consommation atomique (refusée si le code vient d'être épuisé)
+    const { data: redeemed, error: rpcErr } = await supabase.rpc('oracle_redeem_promo', { p_code: code, p_force: false })
+    if (rpcErr) return json(500, { error: 'promo_redeem_failed', detail: rpcErr.message })
+    if (!redeemed || redeemed.length === 0) {
+      return json(400, { error: 'invalid_promo', message: PROMO_MESSAGES.exhausted })
+    }
+
+    const { error: insErr } = await supabase.from('oracle_unlocks').insert({
+      kind: 'free',
+      amount_cents: 0,
+      promo_code: promo.code,
+    })
+    if (insErr) console.error('[oracle] unlock log failed:', insErr.message)
+
+    const reading = readIrma({ draw, question: cleanQuestion(body.question) })
+    return json(200, { ok: true, reading, draw })
+  }
+
+  return json(400, { error: 'unknown_action' })
+})

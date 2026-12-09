@@ -258,6 +258,7 @@ export default function AdminDashboard({
           <ToolCard icon="💬" label="Messages live" onClick={() => onOpenForm('donations_admin')} />
           <ToolCard icon="🧑‍🚀" label="Utilisateurs" count={dbUsers?.length || 0} onClick={() => onOpenForm('users_admin')} />
           <ToolCard icon="🫂" label="Teams Privées" onClick={() => onOpenForm('user_teams_admin')} />
+          <ToolCard icon="🔮" label="Codes promo Oracle" onClick={() => onOpenForm('oracle_promos_admin')} />
         </div>
       </div>
     </section>

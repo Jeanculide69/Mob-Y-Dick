@@ -23,6 +23,7 @@ const EmoteAdmin     = lazy(() => import('./components/EmoteAdmin'))
 const LiveMessagesAdmin = lazy(() => import('./components/LiveMessagesAdmin'))
 const ContactMessagesAdmin = lazy(() => import('./components/ContactMessagesAdmin'))
 const TeamsAdmin     = lazy(() => import('./components/TeamsAdmin'))
+const OraclePromoAdmin = lazy(() => import('./components/OraclePromoAdmin'))
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'))
 const RaceSetup      = lazy(() => import('./components/RaceSetup'))
 const RaceChrono     = lazy(() => import('./components/RaceChrono'))
@@ -3010,7 +3011,7 @@ function App() {
       {/* ─── Sleek Dynamic Forms and Lists Modal (Admin) ─── */}
       {activeForm && (
         <div className="admin-overlay">
-          <div className={`admin-panel glass admin-visual-modal ${['orders','sponsors_admin','users_admin','bikes_admin','affiliations_admin','emotes_admin','donations_admin','contact_admin','user_teams_admin'].includes(activeForm) ? 'wide' : ''}`}>
+          <div className={`admin-panel glass admin-visual-modal ${['orders','sponsors_admin','users_admin','bikes_admin','affiliations_admin','emotes_admin','donations_admin','contact_admin','user_teams_admin','oracle_promos_admin'].includes(activeForm) ? 'wide' : ''}`}>
             <div className="admin-header">
               <h2>
                 {activeForm === 'event' && '📅 Gérer Événement'}
@@ -3027,6 +3028,7 @@ function App() {
                 {activeForm === 'donations_admin' && '💬 Messages Live & Emotes'}
                 {activeForm === 'user_teams_admin' && '🫂 Teams Privées (spectateurs)'}
                 {activeForm === 'contact_admin' && '📩 Messages de Contact'}
+                {activeForm === 'oracle_promos_admin' && '🔮 Codes promo Oracle (Madame Irma)'}
                 {activeForm === 'users_admin' && '👥 Gestion des Utilisateurs'}
               </h2>
               <button className="admin-close" onClick={() => { setActiveForm(null); setEditingItem(null) }}>✕</button>
@@ -3305,6 +3307,10 @@ function App() {
             ) : activeForm === 'user_teams_admin' ? (
               <Suspense fallback={<LazyLoader />}>
                 <TeamsAdmin />
+              </Suspense>
+            ) : activeForm === 'oracle_promos_admin' ? (
+              <Suspense fallback={<LazyLoader />}>
+                <OraclePromoAdmin />
               </Suspense>
             ) : activeForm === 'bikes_admin' ? (
               <div className="admin-orders-container" style={{ maxHeight: '75vh', overflowY: 'auto' }}>

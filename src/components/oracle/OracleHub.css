@@ -1,0 +1,164 @@
+/* ─── /oracle : choix du tirage en tuiles ─── */
+.oh-main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.oh-tiles {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.oh-tile {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 26px 22px 24px;
+  border-radius: 22px;
+  border: 1px solid rgba(217, 176, 97, 0.3);
+  background: linear-gradient(165deg, rgba(14, 26, 48, 0.82), rgba(48, 26, 20, 0.74));
+  backdrop-filter: blur(12px);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4);
+  color: inherit;
+  text-decoration: none;
+  text-align: center;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+a.oh-tile:hover,
+a.oh-tile:focus-visible {
+  transform: translateY(-6px);
+  border-color: rgba(246, 222, 160, 0.8);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(217, 176, 97, 0.25);
+  outline: none;
+}
+
+.oh-tile.is-soon {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.oh-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #1a1208;
+  background: linear-gradient(135deg, #f6e2b0, #c78b47);
+}
+
+.oh-art {
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.oh-art-single > svg,
+.oh-art-single > .oc-card-svg {
+  width: 120px;
+  height: auto;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.55));
+  transition: transform 0.4s ease;
+}
+
+a.oh-tile:hover .oh-art-single > svg {
+  transform: rotate(-4deg) scale(1.04);
+}
+
+.oh-art-soon > svg {
+  filter: grayscale(0.4) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.55));
+}
+
+.oh-art-fan {
+  position: relative;
+  width: 200px;
+}
+
+.oh-fan-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  margin: -76px 0 0 -48px;
+  transform-origin: 50% 120%;
+  transform: rotate(calc((var(--i) - 1) * 16deg)) translateY(calc(var(--i) * 0px));
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.55));
+  transition: transform 0.4s ease;
+}
+
+a.oh-tile:hover .oh-fan-card {
+  transform: rotate(calc((var(--i) - 1) * 24deg));
+}
+
+.oh-tile-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.oh-kicker {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tc-gold);
+}
+
+.oh-tile h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--tc-gold-light) !important;
+}
+
+.oh-tile p {
+  margin: 0;
+  font-family: var(--tc-font-serif);
+  font-size: 1.08rem;
+  line-height: 1.5;
+  color: rgba(248, 239, 225, 0.86);
+}
+
+.oh-cta {
+  margin-top: 6px;
+  font-family: var(--tc-font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tc-gold-light);
+}
+
+.oh-note {
+  margin: 26px 0 10px;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: rgba(244, 230, 209, 0.56);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .oh-tiles {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+  }
+
+  .oh-art {
+    height: 160px;
+  }
+}

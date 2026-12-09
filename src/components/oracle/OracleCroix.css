@@ -682,6 +682,352 @@
   color: var(--tc-gold-light);
 }
 
+/* ─── Croix des 5 tas ─── */
+.oc-piles {
+  --pc-w: clamp(44px, 8.6vw, 84px);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  grid-template-areas:
+    '. top .'
+    'left center right'
+    '. bottom .';
+  gap: clamp(10px, 2.2vw, 22px) clamp(8px, 2vw, 22px);
+  justify-content: center;
+  margin: 6px auto 26px;
+  scroll-margin: 30px;
+}
+
+.oc-pile-top { grid-area: top; }
+.oc-pile-left { grid-area: left; }
+.oc-pile-center { grid-area: center; }
+.oc-pile-right { grid-area: right; }
+.oc-pile-bottom { grid-area: bottom; }
+
+.oc-pile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.oc-pile-cards {
+  display: flex;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px dashed rgba(217, 176, 97, 0.28);
+  background: rgba(6, 12, 24, 0.28);
+}
+
+.oc-pile-center .oc-pile-cards {
+  border-style: solid;
+  border-color: rgba(246, 222, 160, 0.5);
+  box-shadow: 0 0 30px rgba(217, 176, 97, 0.22);
+}
+
+.oc-pile-card {
+  width: var(--pc-w);
+  margin-left: calc(var(--pc-w) * -0.18);
+  animation: ocDealIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--deal-delay, 0ms);
+}
+
+.oc-pile-card:first-child {
+  margin-left: 0;
+}
+
+.oc-pile-card .oc-flip {
+  width: 100%;
+}
+
+.oc-pile-card .oc-flip-inner {
+  transition-delay: var(--flip-delay, 0ms);
+}
+
+.oc-pile-card .oc-flip-face {
+  border-radius: 6px;
+}
+
+@keyframes ocDealIn {
+  from {
+    opacity: 0;
+    transform: translateY(-60px) rotate(-12deg) scale(0.8);
+  }
+}
+
+.oc-pile-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  min-height: 2.6em;
+}
+
+.oc-pile-label strong {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tc-gold-light);
+  font-weight: 600;
+}
+
+.oc-tendency {
+  font-style: normal;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid;
+  white-space: nowrap;
+  animation: ocFadeUp 0.5s ease both;
+}
+
+.oc-tendency-radieux { color: #fbe6ad; border-color: rgba(246, 222, 160, 0.7); background: rgba(217, 176, 97, 0.18); }
+.oc-tendency-favorable { color: #cfe3ff; border-color: rgba(150, 190, 255, 0.5); background: rgba(50, 90, 150, 0.25); }
+.oc-tendency-mitige { color: #e2dcf6; border-color: rgba(200, 190, 230, 0.4); background: rgba(80, 76, 120, 0.25); }
+.oc-tendency-orageux { color: #f2b48e; border-color: rgba(214, 126, 84, 0.55); background: rgba(110, 53, 35, 0.35); }
+
+/* Verdicts de Madame Irma */
+.oc-verdict-oui,
+.oc-verdict-plutot-oui,
+.oc-verdict-radieux {
+  border-color: rgba(246, 222, 160, 0.55);
+  background: linear-gradient(135deg, rgba(50, 90, 150, 0.35), rgba(217, 176, 97, 0.18));
+}
+.oc-verdict-oui .oc-verdict-label,
+.oc-verdict-plutot-oui .oc-verdict-label,
+.oc-verdict-radieux .oc-verdict-label { color: #fbe6ad; }
+.oc-verdict-pas-encore,
+.oc-verdict-mitige {
+  border-color: rgba(200, 190, 230, 0.4);
+  background: rgba(80, 76, 120, 0.25);
+}
+.oc-verdict-pas-encore .oc-verdict-label,
+.oc-verdict-mitige .oc-verdict-label { color: #e2dcf6; }
+.oc-verdict-non,
+.oc-verdict-orageux {
+  border-color: rgba(214, 126, 84, 0.55);
+  background: linear-gradient(135deg, rgba(110, 53, 35, 0.45), rgba(60, 30, 20, 0.35));
+}
+.oc-verdict-non .oc-verdict-label,
+.oc-verdict-orageux .oc-verdict-label { color: #f2b48e; }
+
+/* ─── Aperçu gratuit ─── */
+.oc-summary {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.oc-summary-row {
+  display: grid;
+  grid-template-columns: 170px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(6, 12, 24, 0.4);
+  border: 1px solid rgba(217, 176, 97, 0.16);
+}
+
+.oc-summary-pile {
+  font-family: var(--tc-font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--tc-gold-light);
+}
+
+.oc-summary-cards {
+  font-family: var(--tc-font-serif);
+  font-size: 1.02rem;
+  color: rgba(248, 239, 225, 0.86);
+}
+
+/* ─── Déblocage ─── */
+.oc-paywall {
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px solid rgba(246, 222, 160, 0.45);
+  background:
+    radial-gradient(ellipse at top right, rgba(217, 176, 97, 0.16), transparent 60%),
+    rgba(10, 18, 34, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.oc-paywall-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.oc-paywall-crystal {
+  font-size: 2.2rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 12px rgba(180, 140, 255, 0.6));
+}
+
+.oc-paywall-head h3 {
+  margin: 0 0 6px;
+  font-size: 1.12rem;
+}
+
+.oc-paywall-head p {
+  margin: 0;
+  font-family: var(--tc-font-serif);
+  font-size: 1.06rem;
+  line-height: 1.5;
+  color: rgba(248, 239, 225, 0.86);
+}
+
+.oc-price-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 0;
+  border-top: 1px solid rgba(217, 176, 97, 0.2);
+  border-bottom: 1px solid rgba(217, 176, 97, 0.2);
+  font-size: 0.92rem;
+  color: var(--tc-muted);
+}
+
+.oc-price-line strong {
+  font-family: var(--tc-font-display);
+  font-size: 1.4rem;
+  color: #fbe6ad;
+}
+
+.oc-price-line s {
+  font-size: 0.9rem;
+  color: rgba(244, 232, 214, 0.5);
+  margin-right: 6px;
+}
+
+.oc-link-btn {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tc-gold-light);
+  font-size: 0.86rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.oc-code-form {
+  display: flex;
+  gap: 8px;
+}
+
+.oc-code-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 176, 97, 0.4);
+  background: rgba(6, 12, 24, 0.6);
+  color: var(--tc-cream);
+  font-family: var(--tc-font-display);
+  letter-spacing: 0.14em;
+  outline: none;
+}
+
+.oc-code-form input:focus {
+  border-color: rgba(246, 222, 160, 0.85);
+}
+
+.oc-code-applied {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #cfe9c0;
+}
+
+.oc-code-applied button {
+  margin-left: 10px;
+  border: 0;
+  background: none;
+  color: var(--tc-muted);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.oc-card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.oc-card-wrap {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 176, 97, 0.35);
+  background: rgba(6, 12, 24, 0.6);
+}
+
+.oc-pay-btn {
+  align-self: center;
+}
+
+.oc-pay-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.oc-pay-error {
+  margin: 0;
+  text-align: center;
+  font-size: 0.88rem;
+  color: #f2b48e;
+}
+
+.oc-pay-note {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: rgba(244, 230, 209, 0.55);
+}
+
+/* ─── Lecture de Madame Irma ─── */
+.oc-irma-intro {
+  font-style: italic;
+  font-size: 1.24rem;
+}
+
+.oc-irma-pile {
+  padding: 18px 0 8px;
+  border-top: 1px solid rgba(217, 176, 97, 0.18);
+}
+
+.oc-irma-pile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.oc-irma-pile-head .oc-pos-title {
+  margin: 0;
+}
+
+.oc-irma-thumbs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.oc-irma-thumbs .oc-pos-thumb {
+  width: 58px;
+}
+
 .oc-deck-toggle {
   display: flex;
   justify-content: center;
@@ -781,6 +1127,29 @@
 
   .oc-meta-grid {
     grid-template-columns: 1fr;
+  }
+
+  .oc-piles {
+    --pc-w: clamp(36px, 10.5vw, 52px);
+    gap: 10px 4px;
+  }
+
+  .oc-pile-cards {
+    padding: 5px;
+  }
+
+  .oc-summary-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .oc-summary-cards {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 0.96rem;
+  }
+
+  .oc-paywall {
+    padding: 18px 14px;
   }
 }
 

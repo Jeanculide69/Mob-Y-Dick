@@ -172,6 +172,46 @@
   transform: translateY(-1px);
 }
 
+.tc-sound-btn.is-playing {
+  border-color: rgba(242, 206, 126, 0.55);
+  box-shadow: 0 0 18px rgba(217, 176, 97, 0.22);
+}
+
+.tc-eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.tc-eq-bars i {
+  display: block;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--tc-gold-light);
+  animation: tcEqPulse 1.3s ease-in-out infinite;
+}
+
+.tc-eq-bars i:nth-child(1) {
+  height: 5px;
+  animation-delay: 0s;
+}
+
+.tc-eq-bars i:nth-child(2) {
+  height: 11px;
+  animation-delay: 0.28s;
+}
+
+.tc-eq-bars i:nth-child(3) {
+  height: 7px;
+  animation-delay: 0.52s;
+}
+
+@keyframes tcEqPulse {
+  0%, 100% { transform: scaleY(0.45); opacity: 0.65; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
 /* ─── Bannière haute ─── */
 .tc-top-ad-wrap {
   max-width: 820px;
