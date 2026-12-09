@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { CardBackArt, CardMediteArt, CardOuiArt } from './CardArtwork'
 import CelestialCanvas from './CelestialCanvas'
 import OracleAdSlot from './OracleAdSlot'
@@ -424,15 +425,16 @@ export default function TerreEtCielPage() {
             </div>
 
             {/* Teaser élégant pour la future V2 : Oracle Gé + Tirage en croix + IA + Stripe 0,99€ */}
-            <div className="tc-v2-teaser">
-              <div className="tc-v2-badge">Prochainement</div>
-              <h3>L’Oracle Complet · Tirage en Croix &amp; Lecture IA</h3>
+            <Link to="/terre-et-ciel/oracle" className="tc-v2-teaser tc-v2-link">
+              <div className="tc-v2-badge">Nouveau</div>
+              <h3>L’Oracle de Séléné · Tirage en Croix</h3>
               <p>
-                Bientôt disponible : le jeu intégral inspiré de l’Oracle Gé avec toutes ses cartes,
-                un tirage en croix interactif et une interprétation personnalisée par intelligence
-                artificielle pour <strong>0,99 €</strong>.
+                Les 32 cartes de l’Oracle Terre &amp; Ciel, un tirage en croix et la lecture
+                complète de Séléné, notre voyante : atout, obstacle, évolution, issue et le cœur
+                de votre question.
               </p>
-            </div>
+              <span className="tc-v2-cta">Consulter l’Oracle →</span>
+            </Link>
           </section>
 
           {/* 6. Bandeau Multiplex / Bas de page */}
