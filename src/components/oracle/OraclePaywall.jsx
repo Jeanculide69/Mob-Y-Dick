@@ -181,7 +181,7 @@ function PaywallInner({ draw, question, onUnlocked }) {
       )}
 
       <p className="oc-pay-note">
-        Paiement sécurisé par Stripe · Lecture rédigée avec l’aide de l’IA Google Gemini · Nous ne conservons ni
+        Paiement sécurisé par Stripe · Lecture rédigée par IA via un service tiers · Nous ne conservons ni
         votre question ni votre tirage · Service immédiat · Divertissement uniquement.
       </p>
       <OracleContact prefix="Un souci avec votre paiement ou votre lecture ?" />
