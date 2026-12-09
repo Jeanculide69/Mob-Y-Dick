@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CelestialCanvas from './CelestialCanvas'
 import OracleAdSlot from './OracleAdSlot'
+import OracleContact from './OracleContact'
 import OraclePaywall from './OraclePaywall'
 import { OracleCardBack, OracleCardFace } from './OracleCardArt'
 import {
@@ -75,7 +76,7 @@ function PileCard({ pick, up, delay, flipDelay }) {
 }
 
 export default function OracleCroixPage() {
-  useOracleHead('Oracle Terre & Ciel — Madame Irma')
+  useOracleHead('L’Oracle de Séléné — Croix des 5 tas')
 
   // question | shuffling | pick | complete | revealed | reading
   const [phase, setPhase] = useState('question')
@@ -210,9 +211,9 @@ export default function OracleCroixPage() {
     pick: currentPileInfo
       ? `Laissez votre main choisir. Tas « ${currentPileInfo.label} » : carte ${pickInPile} sur ${CARDS_PER_PILE}.`
       : '',
-    complete: 'Vos quinze cartes sont posées. Madame Irma les retourne…',
+    complete: 'Vos quinze cartes sont posées. Séléné les retourne…',
     revealed: 'Les cinq tas sont ouverts. Voici ce qu’ils laissent déjà paraître.',
-    reading: 'Madame Irma vous dit tout.',
+    reading: 'Séléné vous dit tout.',
   }[phase]
 
   return (
@@ -249,9 +250,9 @@ export default function OracleCroixPage() {
               Croix des 5 tas · {DECK_SIZE} cartes · <span title={moon.label}>{moon.symbol}</span>
             </p>
             <h1 className="tc-title">
-              Madame <span>Irma</span>
+              L’Oracle <span>de</span> Séléné
             </h1>
-            <p className="tc-subtitle">{recovering ? 'Madame Irma retrouve votre lecture…' : subtitle}</p>
+            <p className="tc-subtitle">{recovering ? 'Séléné retrouve votre lecture…' : subtitle}</p>
           </section>
 
           {/* ── 1. Question ── */}
@@ -412,11 +413,11 @@ export default function OracleCroixPage() {
             </div>
           )}
 
-          {/* ── 5. La lecture de Madame Irma ── */}
+          {/* ── 5. La lecture de Séléné ── */}
           {phase === 'reading' && reading && (
             <article className="oc-reading oc-irma" ref={readingRef} aria-live="polite">
               <header className="oc-reading-head">
-                <span className="oc-reading-kicker">🔮 La lecture de Madame Irma</span>
+                <span className="oc-reading-kicker">☾ La lecture de Séléné</span>
                 {reading.answer && (
                   <div className={`oc-verdict oc-verdict-${reading.answer.tone}`}>
                     <span className="oc-verdict-label">{reading.answer.label}</span>
@@ -468,7 +469,7 @@ export default function OracleCroixPage() {
                 </div>
                 <div className="oc-meta">
                   <h4>
-                    <span aria-hidden="true">✦</span> Le conseil de Madame Irma
+                    <span aria-hidden="true">✦</span> Le conseil de Séléné
                   </h4>
                   <p>{reading.advice}</p>
                 </div>
@@ -542,6 +543,7 @@ export default function OracleCroixPage() {
 
           <footer className="tc-footer">
             <p>Oracle Terre &amp; Ciel — tirage à but de divertissement. Les cartes ne remplacent pas l’avis d’un professionnel.</p>
+            <OracleContact />
           </footer>
         </main>
 

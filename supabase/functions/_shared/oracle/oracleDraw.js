@@ -126,9 +126,14 @@ export function detectPileForQuestion(question) {
 export function isClosedQuestion(question) {
   const q = (question || '').trim().toLowerCase()
   if (!q) return false
-  return /^(est[- ]ce|est-il|est-elle|va[- ]t[- ]|vais[- ]je|dois[- ]je|puis[- ]je|faut[- ]il|aurai[- ]je|aura[- ]t|pourrai|pourra|peut[- ]il|peut[- ]elle|peut[- ]on|serai|sera[- ]t|m'aime|m’aime|a[- ]t[- ]il|a[- ]t[- ]elle|ai[- ]je|y a[- ]t)/.test(
-    q
-  )
+  // Question fermée (oui / non) : tournure interrogative n'importe où dans la phrase
+  // (« Est-ce que… », « Mon ex va-t-il… », « Dois-je… », « …m'aime-t-il ? »)
+  if (/^(est[- ]ce|est-il|est-elle|vais[- ]je|dois[- ]je|puis[- ]je|faut[- ]il|ai[- ]je|aurai[- ]je|serai[- ]je|pourrai[- ]je|y a[- ]t)/.test(q)) return true
+  if (/(est[- ]ce que|-t-(il|elle|on|ils|elles)\b|\b(vais|dois|puis|aurai|serai|pourrai|ai)-je\b|\b(peut|doit|faut|sera|va|aura|pourra)-(il|elle|on)\b)/.test(q)) {
+    // « Quand / Comment / Pourquoi / Combien… » restent des questions ouvertes
+    return !/^(quand|comment|pourquoi|combien|quel|quelle|quels|quelles|qui|que|qu['’]|où|ou\b)/.test(q)
+  }
+  return false
 }
 
 // ─── Hasard semé (textes reproductibles pour un même tirage) ────────────────

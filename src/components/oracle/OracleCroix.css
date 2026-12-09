@@ -815,7 +815,7 @@
 .oc-tendency-mitige { color: #e2dcf6; border-color: rgba(200, 190, 230, 0.4); background: rgba(80, 76, 120, 0.25); }
 .oc-tendency-orageux { color: #f2b48e; border-color: rgba(214, 126, 84, 0.55); background: rgba(110, 53, 35, 0.35); }
 
-/* Verdicts de Madame Irma */
+/* Verdicts de Séléné */
 .oc-verdict-oui,
 .oc-verdict-plutot-oui,
 .oc-verdict-radieux {
@@ -1023,7 +1023,20 @@
   color: rgba(244, 230, 209, 0.55);
 }
 
-/* ─── Lecture de Madame Irma ─── */
+/* ─── Lecture de Séléné ─── */
+.oc-contact {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: rgba(244, 230, 209, 0.62);
+}
+
+.oc-contact a {
+  color: var(--tc-gold-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .oc-irma-intro {
   font-style: italic;
   font-size: 1.24rem;

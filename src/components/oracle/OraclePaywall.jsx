@@ -1,10 +1,11 @@
 /**
- * Déblocage de la lecture de Madame Irma : 0,99 € par carte bancaire (Stripe)
+ * Déblocage de la lecture de Séléné : 0,99 € par carte bancaire (Stripe)
  * ou code promo. Le prix est TOUJOURS recalculé par le serveur.
  */
 import { useMemo, useState } from 'react'
 import { loadStripe } from '@stripe/stripe-js'
 import { CardElement, Elements, useElements, useStripe } from '@stripe/react-stripe-js'
+import OracleContact from './OracleContact'
 import { callOracle, clearPendingPayment, savePendingPayment } from './oracleClient'
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || ''
@@ -105,7 +106,7 @@ function PaywallInner({ draw, question, onUnlocked }) {
       <div className="oc-paywall-head">
         <span className="oc-paywall-crystal" aria-hidden="true">🔮</span>
         <div>
-          <h3>Madame Irma a vu bien plus que ça…</h3>
+          <h3>Séléné a vu bien plus que cela…</h3>
           <p>
             La lecture complète, tas par tas et carte par carte : ce qui se trame en amour, en famille, dans vos
             projets et votre porte-monnaie, le moment où ça arrivera, et la réponse à votre question.
@@ -114,7 +115,7 @@ function PaywallInner({ draw, question, onUnlocked }) {
       </div>
 
       <div className="oc-price-line">
-        <span>Lecture complète de Madame Irma</span>
+        <span>Lecture complète de Séléné</span>
         <strong>
           {appliedCode && quote.priceCents !== BASE_PRICE && <s>{euros(BASE_PRICE)}</s>}{' '}
           {isFree ? 'Offerte' : euros(quote.priceCents)}
@@ -152,7 +153,7 @@ function PaywallInner({ draw, question, onUnlocked }) {
 
       {isFree ? (
         <button type="button" className="tc-cta-btn oc-pay-btn" onClick={unlockFree} disabled={processing}>
-          {processing ? 'Madame Irma se concentre…' : '✦ Recevoir ma lecture'}
+          {processing ? 'Séléné se concentre…' : '✦ Recevoir ma lecture'}
         </button>
       ) : !stripePromise ? (
         <p className="oc-pay-error">Le paiement par carte est momentanément indisponible.</p>
@@ -180,9 +181,10 @@ function PaywallInner({ draw, question, onUnlocked }) {
       )}
 
       <p className="oc-pay-note">
-        Paiement sécurisé par Stripe · 100 % anonyme, rien n’est sauvegardé · Service immédiat, sans
-        remboursement · Divertissement uniquement.
+        Paiement sécurisé par Stripe · Lecture rédigée avec l’aide de l’IA Google Gemini · Nous ne conservons ni
+        votre question ni votre tirage · Service immédiat · Divertissement uniquement.
       </p>
+      <OracleContact prefix="Un souci avec votre paiement ou votre lecture ?" />
     </div>
   )
 }

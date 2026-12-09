@@ -1,11 +1,12 @@
 /**
  * oracle-reading — Supabase Edge Function
  *
- * Débloque la lecture complète « Madame Irma » de l'Oracle Terre & Ciel
+ * Débloque la lecture complète de Séléné (Oracle Terre & Ciel)
  * (page cachée /terre-et-ciel/oracle) : 0,99 € via Stripe, ou code promo.
  *
  * La lecture est GÉNÉRÉE ICI, côté serveur, par le moteur maison
- * (_shared/oracle/irmaEngine.js) : impossible de l'obtenir sans payer.
+ * (Gemini via _shared/oracle/geminiReading.js, secours : _shared/oracle/seleneEngine.js) :
+ * impossible de l'obtenir sans payer.
  *
  * Promesse au visiteur : « 100 % anonyme, rien n'est sauvegardé ».
  *   → la question, le tirage et le texte ne sont JAMAIS écrits en base.
@@ -28,13 +29,32 @@
 // @ts-nocheck — environnement Deno Edge Function
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
-import { readIrma } from '../_shared/oracle/irmaEngine.js'
+import { readSelene } from '../_shared/oracle/seleneEngine.js'
+import { geminiReading } from '../_shared/oracle/geminiReading.js'
 import { PILE_KEYS, sanitizeDraw } from '../_shared/oracle/oracleDraw.js'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const STRIPE_SECRET_KEY = Deno.env.get('STRIPE_SECRET_KEY')!
 const STRIPE_API = 'https://api.stripe.com/v1'
+const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY') || ''
+
+/**
+ * Écrit la lecture : Gemini (réponse vraiment adaptée à la question) si possible,
+ * sinon la lecture du moteur maison. Ne lève jamais d'erreur : la personne a
+ * toujours sa lecture.
+ */
+async function writeReading(draw, question: string) {
+  const local = readSelene({ draw, question })
+  try {
+    const ai = await geminiReading({ draw, question, irma: local, apiKey: GEMINI_API_KEY })
+    if (ai.ok) return ai.reading
+    console.warn('[oracle] Gemini indisponible, lecture locale servie :', ai.errors.join(' | '))
+  } catch (err) {
+    console.error('[oracle] Gemini erreur inattendue :', err)
+  }
+  return local
+}
 
 const BASE_PRICE_CENTS = 99
 const STRIPE_MIN_CENTS = 50 // minimum Stripe en EUR
@@ -185,7 +205,7 @@ serve(async (req: Request) => {
         amount,
         currency: 'eur',
         automatic_payment_methods: { enabled: true },
-        description: 'Lecture Oracle Terre & Ciel — Madame Irma (divertissement)',
+        description: 'Lecture Oracle Terre & Ciel — Séléné (divertissement)',
         statement_descriptor_suffix: 'ORACLE',
         metadata: {
           kind: 'oracle',
@@ -231,7 +251,7 @@ serve(async (req: Request) => {
     }
     if (insErr && insErr.code !== '23505') console.error('[oracle] unlock log failed:', insErr.message)
 
-    const reading = readIrma({ draw, question: cleanQuestion(body.question) })
+    const reading = await writeReading(draw, cleanQuestion(body.question))
     return json(200, { ok: true, reading, draw })
   }
 
@@ -258,7 +278,7 @@ serve(async (req: Request) => {
     })
     if (insErr) console.error('[oracle] unlock log failed:', insErr.message)
 
-    const reading = readIrma({ draw, question: cleanQuestion(body.question) })
+    const reading = await writeReading(draw, cleanQuestion(body.question))
     return json(200, { ok: true, reading, draw })
   }
 

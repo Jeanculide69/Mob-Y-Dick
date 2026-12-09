@@ -3028,7 +3028,7 @@ function App() {
                 {activeForm === 'donations_admin' && '💬 Messages Live & Emotes'}
                 {activeForm === 'user_teams_admin' && '🫂 Teams Privées (spectateurs)'}
                 {activeForm === 'contact_admin' && '📩 Messages de Contact'}
-                {activeForm === 'oracle_promos_admin' && '🔮 Codes promo Oracle (Madame Irma)'}
+                {activeForm === 'oracle_promos_admin' && '🔮 Codes promo — L’Oracle de Séléné'}
                 {activeForm === 'users_admin' && '👥 Gestion des Utilisateurs'}
               </h2>
               <button className="admin-close" onClick={() => { setActiveForm(null); setEditingItem(null) }}>✕</button>

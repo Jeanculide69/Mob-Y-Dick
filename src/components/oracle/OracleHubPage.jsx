@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import CelestialCanvas from './CelestialCanvas'
 import OracleAdSlot from './OracleAdSlot'
+import OracleContact from './OracleContact'
 import OracleSoundButton from './OracleSoundButton'
 import { useOracleSound } from './useOracleSound'
 import { CardOuiArt } from './CardArtwork'
@@ -24,10 +25,10 @@ const TILES = [
     to: '/oracle/croix',
     kicker: '15 cartes · Lecture complète 0,99 €',
     title: 'La Croix des 5 Tas',
-    text: 'Amour, Famille, Projets, Argent et Vous : cinq tas de trois cartes, et Madame Irma qui vous lit tout, carte par carte.',
-    cta: 'Consulter Madame Irma',
+    text: 'Amour, Famille, Projets, Argent et Vous : vous choisissez quinze cartes, et Séléné répond vraiment à votre question.',
+    cta: 'Consulter Séléné',
     art: 'croix',
-    badge: 'Madame Irma',
+    badge: 'Séléné',
   },
   {
     kicker: 'Bientôt',
@@ -69,7 +70,7 @@ export default function OracleHubPage() {
 
   useEffect(() => {
     const prevTitle = document.title
-    document.title = 'Oracle Terre & Ciel — Choisissez votre tirage'
+    document.title = 'L’Oracle de Séléné — Choisissez votre tirage'
     const fontId = 'tc-oracle-fonts'
     if (!document.getElementById(fontId)) {
       const link = document.createElement('link')
@@ -114,7 +115,7 @@ export default function OracleHubPage() {
         <section className="tc-hero">
           <p className="tc-kicker">{DECK_SIZE} cartes · Ciel &amp; Terre</p>
           <h1 className="tc-title">
-            L’Oracle <span>de</span> Terre &amp; Ciel
+            L’Oracle <span>de</span> Séléné
           </h1>
           <p className="tc-subtitle">Quelle question vous amène ? Choisissez votre tirage.</p>
         </section>
@@ -149,7 +150,8 @@ export default function OracleHubPage() {
           })}
         </ul>
 
-        <p className="oh-note">100 % anonyme · rien n’est sauvegardé · tirages à but de divertissement</p>
+        <p className="oh-note">100 % anonyme · nous ne conservons rien · tirages à but de divertissement</p>
+        <OracleContact prefix="Une question ? Écrivez-nous :" />
 
         <div className="tc-bottom-ad-wrap">
           <OracleAdSlot slotKey="bottomMultiplex" variant="multiplex" />

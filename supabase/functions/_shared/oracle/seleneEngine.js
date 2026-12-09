@@ -1,9 +1,10 @@
 /**
- * « Madame Irma » — la voyante de l'Oracle Terre & Ciel.
+ * « Séléné » — la voyante de l'Oracle Terre & Ciel.
  *
  * Moteur d'interprétation 100 % maison (aucune IA externe) qui lit un tirage
- * en croix de 5 tas × 3 cartes, carte par carte puis tas par tas, avec le
- * franc-parler théâtral d'une voyante de foire au grand cœur.
+ * en croix de 5 tas × 3 cartes, carte par carte puis tas par tas, avec la voix
+ * de Séléné : poétique, chaleureuse et franche. Il sert de lecture de secours
+ * quand l'IA (Gemini) ne répond pas.
  *
  * Il tourne CÔTÉ SERVEUR (Edge Function `oracle-reading`) : la lecture complète
  * n'est envoyée qu'après un paiement validé ou un code promo valide.
@@ -33,26 +34,26 @@ const SEASON_WHEN = { printemps: 'au printemps', été: 'en été', automne: 'en
 
 // ─── Ouverture ──────────────────────────────────────────────────────────────
 const INTROS_QUESTION = [
-  (q) => `Entrez, entrez… Asseyez-vous, mon petit. Madame Irma a bien entendu votre question — « ${q} » — et les cartes aussi. La boule de cristal chauffe, les cinq tas sont posés en croix. Voyons ce qu’ils ont dans le ventre !`,
-  (q) => `Ah, vous voilà ! Madame Irma vous attendait. « ${q} »… Mmmh, c’est une belle question, ça. J’ai battu les cartes trois fois, je les ai coupées de la main gauche, comme il se doit. Regardons ensemble.`,
-  (q) => `Approchez, n’ayez pas peur. Madame Irma a lu votre question — « ${q} » — et je peux vous dire que les cartes avaient des choses à raconter. Cinq tas, quinze cartes : allons-y.`,
+  (q) => `Bienvenue sous la Lune. Séléné a entendu votre question — « ${q} » — et les cartes aussi. Les cinq tas sont posés en croix ; écoutons ce qu’ils murmurent.`,
+  (q) => `Vous voilà. Séléné vous attendait. « ${q} »… C’est une question qui compte, je le sens. Vos quinze cartes sont là, choisies par votre main : regardons ensemble.`,
+  (q) => `Approchez, n’ayez crainte. Séléné a lu votre question — « ${q} » — et les cartes avaient beaucoup à dire. Cinq tas, quinze cartes : laissons la lumière se faire.`,
 ]
 
 const INTROS_SILENT = [
-  'Entrez, entrez… Vous avez gardé votre question pour vous ? Très bien, mon petit : Madame Irma n’a pas besoin qu’on lui dise, les cartes l’ont déjà entendue. Cinq tas, quinze cartes, une boule de cristal bien chaude. Allons-y !',
-  'Ah, un mystère ! Votre question est restée dans votre cœur, et c’est parfait comme ça. Madame Irma a battu les cartes, les a coupées de la main gauche, et les cinq tas sont posés en croix. Regardons.',
+  'Bienvenue sous la Lune. Vous avez gardé votre question pour vous, et c’est très bien ainsi : les cartes, elles, l’ont entendue. Cinq tas, quinze cartes : écoutons-les.',
+  'Un secret bien gardé… Votre question est restée dans votre cœur, et c’est parfait ainsi. Les cinq tas sont posés en croix ; Séléné vous les lit.',
 ]
 
 // ─── Tas ────────────────────────────────────────────────────────────────────
 const PILE_OPENERS = {
   amour: [
     'Commençons par le cœur, voulez-vous ? C’est toujours là que ça se passe…',
-    'Le tas de l’Amour. Madame Irma pose la main dessus… ça palpite !',
+    'Le tas de l’Amour. Séléné y pose la main… il est vivant, il palpite.',
     'Ah, l’amour… Voyons ce que les cartes ont à dire sur votre petit cœur.',
   ],
   famille: [
     'Passons à la famille, à la maison, à ceux qu’on aime sans les avoir choisis.',
-    'Le tas de la Famille. Madame Irma sent déjà l’odeur du gratin du dimanche…',
+    'Le tas de la Famille, de la maison, des liens qui nous tiennent chaud.',
     'Côté famille et proches, voyons voir qui s’agite autour de vous.',
   ],
   projets: [
@@ -62,13 +63,13 @@ const PILE_OPENERS = {
   ],
   argent: [
     'Parlons peu, parlons sous : le tas de l’Argent.',
-    'L’Argent, maintenant. Madame Irma n’est pas vénale, mais elle regarde quand même…',
-    'Voyons ce que vous réserve votre porte-monnaie, mon petit.',
+    'L’Argent, maintenant : ce que la Terre vous réserve de concret.',
+    'Voyons ce que vous réserve votre porte-monnaie.',
   ],
   vous: [
     'Et au centre de la croix, il y a… vous. Votre état d’esprit, votre énergie, ce que vous portez en dedans.',
-    'Le cœur de la croix, c’est vous-même. Madame Irma vous regarde droit dans les yeux…',
-    'Au milieu de tout ça, il y a vous. Et ça, mon petit, c’est le plus important.',
+    'Le cœur de la croix, c’est vous-même. Séléné vous regarde avec douceur…',
+    'Au milieu de tout cela, il y a vous. Et c’est le plus important.',
   ],
 }
 
@@ -110,7 +111,7 @@ const ROLE_LINES = [
   {
     neg: [
       (c, t) => `Mais attention… à côté, il y a ${N(c)}. ${t}`,
-      (c, t) => `Hmm, juste à côté, ${N(c)}. Madame Irma n’aime pas trop ça. ${t}`,
+      (c, t) => `Juste à côté, une ombre : ${N(c)}. ${t}`,
     ],
     pos: [
       (c, t) => `Et voilà ${N(c)} pour renforcer tout ça ! ${t}`,
@@ -131,20 +132,20 @@ const ROLE_LINES = [
 
 const PILE_VERDICTS = {
   radieux: [
-    'Ah ! Ça, c’est un tas comme Madame Irma les aime ! Ça brille de partout.',
-    'Quel tas, mes aïeux ! Si tous mes clients avaient ça, je serais au chômage.',
+    'Quel tas lumineux ! Il brille comme une pleine lune.',
+    'Un tas béni des étoiles : savourez-le.',
   ],
   favorable: [
     'C’est un bon tas, ça. Rien de spectaculaire, mais le vent est avec vous.',
-    'Plutôt encourageant, tout ça ! Madame Irma sourit.',
+    'Plutôt encourageant : Séléné sourit.',
   ],
   mitige: [
     'Hmm… c’est mitigé. Ni tout blanc, ni tout noir : il faudra y mettre du vôtre.',
     'Un tas en demi-teinte. Rien n’est joué, et c’est plutôt une bonne nouvelle.',
   ],
   orageux: [
-    'Ouh là… Madame Irma fronce les sourcils. Il y a de l’orage dans ce tas.',
-    'Je ne vais pas vous mentir, mon petit : ce tas-là est chargé. Mais on ne se laisse pas abattre.',
+    'Le ciel se couvre sur ce tas : il y a de l’orage dans l’air.',
+    'Je ne vais pas vous mentir : ce tas est chargé. Mais aucune nuit ne dure toujours.',
   ],
 }
 
@@ -175,7 +176,7 @@ function readPile(rand, draw, pile) {
   }
   // La carte la plus forte du tas donne le conseil
   const strongest = [...cards].reverse().reduce((a, b) => (Math.abs(b.polarity) > Math.abs(a.polarity) ? b : a))
-  ending.push(`Le conseil de Madame Irma pour ce tas : « ${strongest.conseil} »`)
+  ending.push(`Le conseil de Séléné pour ce tas : « ${strongest.conseil} »`)
   paragraphs.push(ending.join(' '))
 
   return {
@@ -207,14 +208,14 @@ function readSynthesis(rand, draw, piles) {
   const people = all.filter((c) => c.person && !c.person.self)
   if (people.length >= 2) {
     lines.push(
-      `Je vois du monde autour de vous : ${people.map((p) => p.person.who).join(', ')}. Votre histoire ne s’écrit pas toute seule, mon petit.`
+      `Je vois du monde autour de vous : ${people.map((p) => p.person.who).join(', ')}. Votre histoire ne s’écrit pas toute seule.`
     )
   }
   if (all.some((c) => c.person?.self)) {
     lines.push('Votre propre carte est sortie : vous êtes le personnage principal de ce qui va se jouer.')
   }
   if (all.some((c) => c.id === 'sceau')) {
-    lines.push('Et le Sceau est sorti ! Ce que Madame Irma vous dit là, ce n’est pas du vent : c’est confirmé, c’est du solide.')
+    lines.push('Et le Sceau est sorti : ce que Séléné vous dit là n’est pas une simple tendance, c’est confirmé.')
   }
 
   const ciel = all.filter((c) => c.realm === 'ciel').length
@@ -228,9 +229,9 @@ function readSynthesis(rand, draw, piles) {
   const heavy = all.filter((c) => c.polarity <= -2).length
   const bright = all.filter((c) => c.polarity >= 2).length
   if (heavy >= 5) {
-    lines.push('Il y a des cartes lourdes dans votre jeu, je ne vous le cache pas. Mais Madame Irma l’a vu cent fois : c’est souvent juste avant l’aube que la nuit est la plus noire.')
+    lines.push('Il y a des cartes lourdes dans votre jeu, je ne vous le cache pas. Mais Séléné le sait : c’est souvent juste avant l’aube que la nuit est la plus noire.')
   } else if (bright >= 5) {
-    lines.push('Et que de belles cartes ! Il y a longtemps que Madame Irma n’avait pas vu une croix aussi lumineuse.')
+    lines.push('Et que de belles cartes ! Il y a longtemps que Séléné n’avait pas vu une croix aussi lumineuse.')
   }
   return lines
 }
@@ -244,10 +245,10 @@ function readAnswer(question, piles) {
   const score = focus.score + (focusKey === 'vous' ? 0 : vous.score * 0.5) + total / 6
 
   if (isClosedQuestion(question)) {
-    if (score >= 3) return { tone: 'oui', label: 'C’est oui !', text: `Pour votre question, c’est le tas « ${focus.label} » qui parle le plus fort, et il dit oui. Oui, mon petit, sans hésiter !` }
-    if (score >= 1) return { tone: 'plutot-oui', label: 'Plutôt oui', text: `Le tas « ${focus.label} » penche vers le oui… à condition que vous y mettiez du vôtre. Madame Irma y croit.` }
+    if (score >= 3) return { tone: 'oui', label: 'C’est oui !', text: `Pour votre question, c’est le tas « ${focus.label} » qui parle le plus fort, et il dit oui, sans hésiter.` }
+    if (score >= 1) return { tone: 'plutot-oui', label: 'Plutôt oui', text: `Le tas « ${focus.label} » penche vers le oui… à condition que vous y mettiez du vôtre. Séléné y croit.` }
     if (score > -1.5) return { tone: 'pas-encore', label: 'Pas encore', text: `Le tas « ${focus.label} » hésite. La réponse se dessine, mais elle n’est pas encore mûre : laissez-lui un peu de temps.` }
-    return { tone: 'non', label: 'Pas pour l’instant', text: `Le tas « ${focus.label} » ne dit pas oui, pas aujourd’hui. Mais un non d’aujourd’hui n’est jamais un non pour toujours, mon petit.` }
+    return { tone: 'non', label: 'Pas pour l’instant', text: `Le tas « ${focus.label} » ne dit pas oui, pas aujourd’hui. Mais un non d’aujourd’hui n’est jamais un non pour toujours.` }
   }
   return {
     tone: focus.tendency.tone,
@@ -282,16 +283,16 @@ function readTiming(draw, moon) {
 }
 
 const CLOSINGS = [
-  'Madame Irma a parlé ! Revenez me voir quand la Lune aura tourné… et n’oubliez pas : les cartes montrent le chemin, mais c’est vous qui tenez le volant.',
-  'Voilà, mon petit, c’est tout ce que les cartes ont voulu dire aujourd’hui. Gardez ce qui vous parle, et laissez le reste aux étoiles. Madame Irma vous embrasse !',
-  'La boule de cristal refroidit, la séance est terminée. Prenez soin de vous, et revenez me raconter… Madame Irma se trompe rarement, mais elle adore qu’on lui donne raison !',
+  'Séléné a parlé. Revenez la voir quand la Lune aura tourné… et n’oubliez pas : les cartes montrent le chemin, mais c’est vous qui marchez.',
+  'Voilà tout ce que les cartes ont voulu dire aujourd’hui. Gardez ce qui vous parle, et laissez le reste aux étoiles.',
+  'La Lune se voile, la séance s’achève. Prenez soin de vous, et revenez raconter à Séléné ce que la vie vous aura apporté.',
 ]
 
 /**
  * Lecture complète d'un tirage.
  * @param {{ draw: {piles: Record<string, {n:number, r:boolean}[]>}, question?: string, date?: Date }} input
  */
-export function readIrma({ draw, question = '', date = new Date() }) {
+export function readSelene({ draw, question = '', date = new Date() }) {
   const q = (question || '').trim().slice(0, 240)
   const rand = mulberry32(seedFromDraw(draw))
   const moon = getMoonPhase(date)
@@ -305,11 +306,12 @@ export function readIrma({ draw, question = '', date = new Date() }) {
   // Conseil final : la meilleure carte du tas « Vous » + celle du tas de la question
   const vousCards = pileCards(draw, 'vous')
   const bestVous = vousCards.reduce((a, b) => (b.polarity > a.polarity ? b : a))
-  const advice = `Si Madame Irma ne devait vous laisser qu’un conseil, ce serait celui-ci : « ${bestVous.conseil} »`
+  const advice = `Si Séléné ne devait vous laisser qu’un conseil, ce serait celui-ci : « ${bestVous.conseil} »`
 
   return {
     version: 1,
-    persona: 'Madame Irma',
+    persona: 'Séléné',
+    source: 'local',
     question: q || null,
     moon: { label: moon.label, symbol: moon.symbol },
     intro,

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CardBackArt, CardMediteArt, CardOuiArt } from './CardArtwork'
 import CelestialCanvas from './CelestialCanvas'
 import OracleAdSlot from './OracleAdSlot'
+import OracleContact from './OracleContact'
 import OracleSoundButton from './OracleSoundButton'
 import { playMediteReveal, playOuiReveal, playShuffleChime } from './oracleAudio'
 import { useOracleSound } from './useOracleSound'
@@ -420,10 +421,10 @@ export default function TerreEtCielPage() {
             {/* Teaser élégant pour la future V2 : Oracle Gé + Tirage en croix + IA + Stripe 0,99€ */}
             <Link to="/oracle/croix" className="tc-v2-teaser tc-v2-link">
               <div className="tc-v2-badge">Nouveau</div>
-              <h3>Madame Irma · La Croix des 5 Tas</h3>
+              <h3>L’Oracle de Séléné · La Croix des 5 Tas</h3>
               <p>
                 Quinze cartes en cinq tas — Amour, Famille, Projets, Argent et Vous — et la
-                lecture complète de Madame Irma, tas par tas et carte par carte.
+                lecture complète de Séléné, qui répond vraiment à votre question.
               </p>
               <span className="tc-v2-cta">Consulter l’Oracle →</span>
             </Link>
@@ -438,6 +439,7 @@ export default function TerreEtCielPage() {
             <p>
               Terre &amp; Ciel — Tirage 100 % aléatoire à but ludique et introspectif.
             </p>
+            <OracleContact prefix="Une question ? Écrivez-nous :" />
           </footer>
         </main>
 
