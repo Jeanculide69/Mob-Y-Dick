@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /terre-et-ciel
 
 Sitemap: https://mob-y-dick.vercel.app/sitemap.xml
