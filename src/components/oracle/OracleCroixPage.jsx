@@ -4,7 +4,18 @@ import CelestialCanvas from './CelestialCanvas'
 import OracleAdSlot from './OracleAdSlot'
 import OraclePaywall from './OraclePaywall'
 import { OracleCardBack, OracleCardFace } from './OracleCardArt'
-import { callOracle, clearPendingPayment, cutAndDeal, readPendingPayment, shuffledDeck } from './oracleClient'
+import {
+  CARDS_PER_PILE,
+  PICK_ORDER,
+  TOTAL_CARDS,
+  callOracle,
+  clearPendingPayment,
+  drawFromPicks,
+  pickCard,
+  pileForPick,
+  readPendingPayment,
+  shuffledDeck,
+} from './oracleClient'
 import OracleSoundButton from './OracleSoundButton'
 import { playMediteReveal, playOuiReveal, playShuffleChime } from './oracleAudio'
 import { useOracleSound } from './useOracleSound'
@@ -18,7 +29,6 @@ import {
 import './TerreEtCiel.css'
 import './OracleCroix.css'
 
-const DEAL_STEP_MS = 110
 const FLIP_STEP_MS = 260
 
 function useOracleHead(title) {
@@ -67,11 +77,12 @@ function PileCard({ pick, up, delay, flipDelay }) {
 export default function OracleCroixPage() {
   useOracleHead('Oracle Terre & Ciel — Madame Irma')
 
-  // question | shuffling | cut | dealt | revealed | reading
+  // question | shuffling | pick | complete | revealed | reading
   const [phase, setPhase] = useState('question')
   const [question, setQuestion] = useState('')
   const [order, setOrder] = useState(() => ORACLE_DECK.map((c) => c.n))
-  const [deal, setDeal] = useState(null) // { draw, dealt }
+  const [deal, setDeal] = useState(null) // { draw } une fois les 15 cartes choisies
+  const [picks, setPicks] = useState([]) // cartes choisies, dans l'ordre
   const [reading, setReading] = useState(null)
   const { soundEnabled, ambientPlaying, toggleSound } = useOracleSound()
   const [mobileAdVisible, setMobileAdVisible] = useState(true)
@@ -95,7 +106,7 @@ export default function OracleCroixPage() {
       .then((res) => {
         clearPendingPayment()
         setQuestion(pending.question || '')
-        setDeal({ draw: res.draw, dealt: [] })
+        setDeal({ draw: res.draw })
         setReading(res.reading)
         setPhase('reading')
       })
@@ -109,21 +120,25 @@ export default function OracleCroixPage() {
     if (soundEnabled) playShuffleChime()
     setReading(null)
     setDeal(null)
+    setPicks([])
     setPhase('shuffling')
     setOrder(shuffledDeck())
-    later(() => setPhase('cut'), 1300)
+    later(() => setPhase('pick'), 1300)
   }
 
-  const handleCut = (index) => {
-    if (phase !== 'cut') return
+  // Le consultant choisit lui-même ses 15 cartes, tas par tas
+  const handlePick = (n) => {
+    if (phase !== 'pick' || picks.length >= TOTAL_CARDS || picks.some((p) => p.n === n)) return
     if (soundEnabled) playShuffleChime()
-    const d = cutAndDeal(order, index)
-    setDeal(d)
-    setPhase('dealt')
-    later(() => crossRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60)
-    const dealTime = d.dealt.length * DEAL_STEP_MS + 500
-    later(() => setPhase('revealed'), dealTime)
-    later(() => soundEnabled && playOuiReveal(), dealTime + 300)
+    const next = [...picks, pickCard(n)]
+    setPicks(next)
+    if (next.length === TOTAL_CARDS) {
+      setDeal({ draw: drawFromPicks(next) })
+      setPhase('complete')
+      later(() => crossRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250)
+      later(() => setPhase('revealed'), 1100)
+      later(() => soundEnabled && playOuiReveal(), 1400)
+    }
   }
 
   const handleUnlocked = (r) => {
@@ -141,6 +156,7 @@ export default function OracleCroixPage() {
     timers.current = []
     setPhase('question')
     setDeal(null)
+    setPicks([])
     setReading(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -178,15 +194,23 @@ export default function OracleCroixPage() {
     })
   }, [deal])
 
-  const showCross = deal && ['dealt', 'revealed', 'reading'].includes(phase)
+  // Tas affichés : en cours de choix (partiels) ou tirage complet
+  const livePiles = deal ? deal.draw.piles : drawFromPicks(picks).piles
+  const currentPile = phase === 'pick' ? pileForPick(picks.length) : null
+  const currentPileInfo = PILES.find((p) => p.key === currentPile)
+  const pickInPile = (picks.length % CARDS_PER_PILE) + 1
+
+  const showCross = ['pick', 'complete', 'revealed', 'reading'].includes(phase) && (deal || phase === 'pick')
   const faceUp = phase === 'revealed' || phase === 'reading'
   const mood = phase === 'shuffling' ? 'shuffling' : reading ? (reading.answer?.tone === 'non' ? 'medite' : 'oui') : 'neutral'
 
   const subtitle = {
     question: 'Posez votre question — ou gardez-la secrète — puis mélangez le jeu.',
     shuffling: `Les ${DECK_SIZE} cartes se mêlent entre la terre et les étoiles…`,
-    cut: 'Coupez le jeu : touchez la carte où votre main s’arrête.',
-    dealt: 'Madame Irma distribue les cartes en cinq tas…',
+    pick: currentPileInfo
+      ? `Laissez votre main choisir. Tas « ${currentPileInfo.label} » : carte ${pickInPile} sur ${CARDS_PER_PILE}.`
+      : '',
+    complete: 'Vos quinze cartes sont posées. Madame Irma les retourne…',
     revealed: 'Les cinq tas sont ouverts. Voici ce qu’ils laissent déjà paraître.',
     reading: 'Madame Irma vous dit tout.',
   }[phase]
@@ -271,20 +295,39 @@ export default function OracleCroixPage() {
             </section>
           )}
 
-          {/* ── 2. La coupe ── */}
-          {phase === 'cut' && (
-            <section className="oc-pick" aria-label="Coupez le jeu">
+          {/* ── 2. Le choix des cartes ── */}
+          {phase === 'pick' && (
+            <section className="oc-pick" aria-label="Choisissez vos cartes">
+              <div className="oc-pick-progress" aria-live="polite">
+                <span className="oc-pick-count">
+                  {picks.length} / {TOTAL_CARDS}
+                </span>
+                {PICK_ORDER.map((key) => PILES.find((p) => p.key === key))
+                  .map((p) => {
+                    const n = livePiles[p.key].length
+                    return (
+                      <span
+                        key={p.key}
+                        className={`oc-progress-dot ${n === CARDS_PER_PILE ? 'is-done' : ''} ${p.key === currentPile ? 'is-current' : ''}`}
+                      >
+                        {p.icon} {p.short} {n}/{CARDS_PER_PILE}
+                      </span>
+                    )
+                  })}
+              </div>
               <div className="oc-fan">
                 {order.map((n, i) => {
                   const angle = (i / (order.length - 1) - 0.5) * 90
+                  const taken = picks.some((p) => p.n === n)
                   return (
                     <button
                       key={n}
                       type="button"
-                      className="oc-fan-card"
+                      className={`oc-fan-card ${taken ? 'is-picked' : ''}`}
                       style={{ '--a': `${angle}deg`, '--i': i }}
-                      onClick={() => handleCut(i)}
-                      aria-label={`Couper le jeu à la carte ${i + 1}`}
+                      onClick={() => handlePick(n)}
+                      disabled={taken}
+                      aria-label={`Choisir la carte face cachée ${i + 1}`}
                     >
                       <OracleCardBack />
                     </button>
@@ -296,25 +339,30 @@ export default function OracleCroixPage() {
 
           {/* ── 3. La croix des 5 tas ── */}
           {showCross && (
-            <section className="oc-piles" ref={crossRef} aria-label="Tirage en croix, cinq tas de trois cartes">
+            <section
+              className={`oc-piles ${phase === 'pick' ? 'is-filling' : ''}`}
+              ref={crossRef}
+              aria-label="Tirage en croix, cinq tas de trois cartes"
+            >
               {PILES.map((pile, pi) => {
-                const picks = deal.draw.piles[pile.key]
+                const pileCardsNow = livePiles[pile.key]
                 const sum = summary.find((s) => s.key === pile.key)
+                const empty = phase === 'pick' ? CARDS_PER_PILE - pileCardsNow.length : 0
                 return (
-                  <div key={pile.key} className={`oc-pile oc-pile-${pile.slot}`}>
+                  <div key={pile.key} className={`oc-pile oc-pile-${pile.slot} ${pile.key === currentPile ? 'is-current' : ''}`}>
                     <div className="oc-pile-cards">
-                      {picks.map((pick, ci) => {
-                        const dealIndex = ci * PILES.length + pi
-                        return (
-                          <PileCard
-                            key={pick.n}
-                            pick={pick}
-                            up={faceUp}
-                            delay={phase === 'dealt' ? dealIndex * DEAL_STEP_MS : 0}
-                            flipDelay={phase === 'revealed' ? (pi * 3 + ci) * FLIP_STEP_MS : 0}
-                          />
-                        )
-                      })}
+                      {pileCardsNow.map((pick, ci) => (
+                        <PileCard
+                          key={pick.n}
+                          pick={pick}
+                          up={faceUp}
+                          delay={0}
+                          flipDelay={phase === 'revealed' ? (pi * 3 + ci) * FLIP_STEP_MS : 0}
+                        />
+                      ))}
+                      {Array.from({ length: empty }).map((_, k) => (
+                        <div key={`empty-${k}`} className="oc-pile-card oc-pile-empty" aria-hidden="true" />
+                      ))}
                     </div>
                     <div className="oc-pile-label">
                       <strong>
@@ -452,7 +500,7 @@ export default function OracleCroixPage() {
             <div className="tc-section-head">
               <span className="tc-section-ornament" aria-hidden="true">✧</span>
               <h2>La croix des cinq tas</h2>
-              <p>Quinze cartes distribuées en cinq tas de trois, disposés en croix.</p>
+              <p>Vous choisissez vous-même quinze cartes, rangées en cinq tas de trois disposés en croix.</p>
             </div>
             <ol className="oc-legend">
               <li><strong>En haut — Projets &amp; travail :</strong> ambitions, emploi, études, démarches.</li>

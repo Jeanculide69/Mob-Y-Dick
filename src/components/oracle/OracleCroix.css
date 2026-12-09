@@ -747,6 +747,34 @@
   border-radius: 6px;
 }
 
+/* Emplacement vide pendant le choix des cartes */
+.oc-pile-empty {
+  aspect-ratio: 240 / 380;
+  border-radius: 6px;
+  border: 1px dashed rgba(217, 176, 97, 0.35);
+  background: rgba(217, 176, 97, 0.04);
+  animation: none;
+}
+
+/* Tas en cours de remplissage */
+.oc-pile.is-current .oc-pile-cards {
+  border-style: solid;
+  border-color: rgba(246, 222, 160, 0.85);
+  box-shadow: 0 0 26px rgba(217, 176, 97, 0.35);
+}
+
+.oc-pile.is-current .oc-pile-label strong {
+  color: #fff3d0;
+}
+
+.oc-pick-count {
+  font-family: var(--tc-font-display);
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  color: var(--tc-gold-light);
+  padding: 5px 10px;
+}
+
 @keyframes ocDealIn {
   from {
     opacity: 0;

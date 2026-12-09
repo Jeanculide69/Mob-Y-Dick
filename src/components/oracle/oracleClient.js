@@ -26,25 +26,32 @@ export function shuffledDeck() {
 }
 
 /**
- * Coupe le paquet à l'endroit choisi puis distribue 15 cartes une à une
- * sur les 5 tas (comme à la main : une carte par tas, trois tours).
- * Chaque carte à double sens a une chance sur deux de sortir à l'envers.
+ * Ordre dans lequel le consultant remplit les tas en choisissant ses cartes :
+ * on commence par le cœur et la famille, on finit par soi-même (le centre de la croix).
  */
-export function cutAndDeal(order, cutIndex) {
-  const cut = [...order.slice(cutIndex), ...order.slice(0, cutIndex)]
-  const piles = Object.fromEntries(PILES.map((p) => [p.key, []]))
-  const dealt = []
-  for (let i = 0; i < TOTAL_CARDS; i++) {
-    const pile = PILES[i % PILES.length]
-    const n = cut[i]
-    const card = { n, r: canReverse(getCardByNumber(n)) && cryptoRandomBelow(2) === 1 }
-    piles[pile.key].push(card)
-    dealt.push({ ...card, pile: pile.key, round: Math.floor(i / PILES.length) })
-  }
-  return { draw: { piles }, dealt }
+export const PICK_ORDER = ['amour', 'famille', 'projets', 'argent', 'vous']
+
+/** Tas en cours de remplissage pour la n-ième carte choisie (0-based). */
+export function pileForPick(index) {
+  return PICK_ORDER[Math.min(Math.floor(index / CARDS_PER_PILE), PICK_ORDER.length - 1)]
 }
 
-export { CARDS_PER_PILE }
+/**
+ * Le consultant tire une carte : elle part dans le tas en cours.
+ * Une carte à double sens a une chance sur deux de sortir à l'envers.
+ */
+export function pickCard(n) {
+  return { n, r: canReverse(getCardByNumber(n)) && cryptoRandomBelow(2) === 1 }
+}
+
+/** Range les 15 cartes choisies dans leurs tas. */
+export function drawFromPicks(picks) {
+  const piles = Object.fromEntries(PILES.map((p) => [p.key, []]))
+  picks.forEach((card, i) => piles[pileForPick(i)].push(card))
+  return { piles }
+}
+
+export { CARDS_PER_PILE, TOTAL_CARDS }
 
 // Paiement en cours : gardé le temps de l'onglet, pour retrouver la lecture
 // si la page est rechargée entre le paiement et l'affichage.
