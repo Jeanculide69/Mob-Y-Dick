@@ -11,7 +11,7 @@
  * un même tirage donne toujours le même texte, deux tirages ne se lisent jamais pareil.
  */
 
-import { DECK_SIZE, getCardByNumber, REALMS } from './oracleDeck.js'
+import { DECK_SIZE, canReverse, getCardByNumber, orientCard, REALMS } from './oracleDeck.js'
 
 // ─── Positions du tirage en croix ───────────────────────────────────────────
 export const CROSS_POSITIONS = [
@@ -100,6 +100,11 @@ export function cryptoSeed() {
   return Math.floor(Math.random() * 2 ** 32)
 }
 
+/** Sens de sortie d'une carte : une chance sur deux d'être renversée si la carte a un sens inversé. */
+export function drawOrientation(card) {
+  return canReverse(card) && cryptoRandomBelow(2) === 1
+}
+
 /** Mélange de Fisher–Yates sur hasard cryptographique (sans biais modulo). */
 export function shuffleDeck(cards) {
   const out = [...cards]
@@ -166,7 +171,7 @@ export function computeSynthesisNumber(numbers) {
 
 // ─── Textes ─────────────────────────────────────────────────────────────────
 const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1)
-const name = (card) => `« ${card.name} »`
+const name = (card) => `« ${card.name} »${card.reversed ? ' (à l’envers)' : ''}`
 
 const OPENINGS = {
   withQuestion: [
@@ -214,9 +219,33 @@ function pick(rand, arr) {
   return arr[Math.floor(rand() * arr.length)]
 }
 
+const PERSON_BRIDGES = {
+  pour: 'Cette personne est un appui pour vous dans cette affaire.',
+  contre: 'Cette personne freine la situation, consciemment ou non.',
+  evolution: 'Cette personne va entrer en jeu dans les semaines qui viennent.',
+  issue: 'Cette personne aura un rôle à jouer dans le dénouement.',
+}
+
+const SELF_BRIDGES = {
+  pour: 'Votre meilleur atout, c’est vous : votre énergie et votre volonté.',
+  contre: 'Ce qui vous freine, c’est vous-même. Vos doutes pèsent plus que les obstacles extérieurs.',
+  evolution: 'Dans les semaines qui viennent, c’est à vous d’agir : rien ne bougera sans votre initiative.',
+  issue: 'L’issue est entre vos mains : ce que vous déciderez fera la différence.',
+}
+
 function readPosition(rand, posKey, card, theme) {
   const domain = card[theme] || card.general
   const intro = pick(rand, POSITION_INTROS[posKey])(card)
+
+  if (card.person) {
+    return card.person.self
+      ? `${intro} ${SELF_BRIDGES[posKey]}`
+      : `${intro} ${domain} ${PERSON_BRIDGES[posKey]}`
+  }
+
+  if (card.season) {
+    return `${intro} ${card.general}`
+  }
 
   if (posKey === 'pour') {
     const bridge =
@@ -231,6 +260,9 @@ function readPosition(rand, posKey, card, theme) {
   if (posKey === 'contre') {
     if (card.polarity <= -1) {
       return `${intro} ${domain} Et c’est là que se cache la vraie résistance. ${card.ombre}`
+    }
+    if (card.polarity === 0) {
+      return `${intro} ${domain} Le frein tient en une phrase : ${lc(card.ombre)}`
     }
     return `${intro} C’est une carte lumineuse, alors ne la prenez pas comme un malheur : ce qui vous freine, c’est son excès ou son revers. ${card.ombre}`
   }
@@ -261,17 +293,37 @@ function readSynthesis(rand, card, drawn, theme) {
   )
   if (repeat) {
     lines.push(
-      `Elle était déjà sortie dans le tirage. Quand une carte revient au centre, c’est que le destin insiste : ${lc(card.keywords[0])} est vraiment la clé de tout.`
+      card.person
+        ? 'Elle était déjà sortie dans le tirage. Quand une carte revient au centre, c’est que le destin insiste : cette personne est vraiment la clé de tout.'
+        : `Elle était déjà sortie dans le tirage. Quand une carte revient au centre, c’est que le destin insiste : ${lc(card.keywords[0])}, voilà la clé de tout.`
     )
   }
-  lines.push(`Ses mots sont ${card.keywords.join(', ')}. ${card.general}`)
-  if (theme !== 'general') lines.push(card[theme])
+  lines.push(
+    card.person || card.season ? card.general : `Ses mots sont ${card.keywords.join(', ')}. ${card.general}`
+  )
+  if (theme !== 'general' && card[theme]) lines.push(card[theme])
   return lines.join(' ')
 }
 
 function readInteractions(rand, cards) {
   const { pour, contre, evolution, issue } = cards
+  const all = Object.values(cards)
   const notes = []
+
+  if (all.some((c) => c.id === 'sceau')) {
+    notes.push(
+      'Le Sceau est sorti : ce n’est pas une simple tendance. Ce que les cartes voisines annoncent est confirmé, et arrivera.'
+    )
+  }
+  const people = all.filter((c) => c.person && !c.person.self)
+  if (people.length >= 2) {
+    notes.push(
+      `Plusieurs personnes entrent dans votre histoire (${people.map((p) => p.person.who).join(', ')}) : la situation ne dépend pas que de vous.`
+    )
+  }
+  if (all.some((c) => c.person?.self)) {
+    notes.push('Votre propre carte est sortie : vous êtes l’acteur principal de ce qui va se jouer.')
+  }
 
   if (pour.polarity >= 1 && issue.polarity >= 1) {
     notes.push(
@@ -327,7 +379,7 @@ function verdictFromScore(score, closed) {
         : 'L’énergie de ce tirage est franchement lumineuse.',
     }
   }
-  if (score >= 1.5) {
+  if (score >= 1) {
     return {
       tone: 'favorable',
       label: closed ? 'Plutôt oui' : 'Favorable',
@@ -336,7 +388,7 @@ function verdictFromScore(score, closed) {
         : 'La tendance est bonne : le vent vous est favorable.',
     }
   }
-  if (score > -1) {
+  if (score > -1.5) {
     return {
       tone: 'nuance',
       label: closed ? 'Pas encore' : 'Nuancé',
@@ -354,7 +406,29 @@ function verdictFromScore(score, closed) {
   }
 }
 
-function readTiming(rand, evolution, moon) {
+const SEASON_WHEN = { printemps: 'au printemps', été: 'en été', automne: 'en automne', hiver: 'en hiver' }
+const SEASON_SPAN = ['', 'dans un délai de trois mois environ', 'dans six mois environ', 'dans neuf mois environ', 'pas avant un an']
+
+function readTiming(rand, cards, moon) {
+  const { evolution } = cards
+  const all = Object.values(cards)
+  const seasons = [...new Map(all.filter((c) => c.season).map((c) => [c.n, c])).values()]
+  const imminent = all.some((c) => c.id === 'troislunes')
+
+  // Les cartes de saison datent l'événement ; plusieurs saisons allongent le délai.
+  if (seasons.length) {
+    const names = seasons.map((s) => s.season.name)
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0]
+    const span = SEASON_SPAN[Math.min(seasons.length, 4)]
+    return seasons.length === 1
+      ? `Les cartes datent elles-mêmes l’événement : il se produira ${SEASON_WHEN[seasons[0].season.short]}, ${span}.${imminent ? ' Et les Trois Croissants pressent le mouvement : les premiers signes arrivent tout de suite.' : ''}`
+      : `Plusieurs saisons sont sorties (${list}) : l’événement prendra du temps, ${span}. Il se dessinera entre ces saisons.`
+  }
+
+  if (imminent) {
+    return 'Les Trois Croissants annoncent un événement imminent : ce sera très bientôt, dans les jours qui viennent.'
+  }
+
   const speed =
     evolution.realm === 'ciel'
       ? 'Le mouvement est rapide : comptez en jours ou en semaines plutôt qu’en mois.'
@@ -394,17 +468,21 @@ const CLOSINGS = [
 
 /**
  * Lecture complète d'un tirage.
- * @param {{ question?: string, theme?: string, numbers: number[], seed: number, date?: Date }} input
- *   numbers : les 4 cartes choisies dans l'ordre [pour, contre, evolution, issue]
+ * @param {{ question?: string, theme?: string, picks: {n: number, reversed?: boolean}[], seed: number, date?: Date }} input
+ *   picks : les 4 cartes choisies dans l'ordre [pour, contre, evolution, issue], avec leur sens
  */
-export function readCross({ question = '', theme, numbers, seed, date = new Date() }) {
+export function readCross({ question = '', theme, picks, seed, date = new Date() }) {
   const rand = mulberry32(seed || 1)
   const activeTheme = theme || detectTheme(question)
   const closed = isClosedQuestion(question)
   const moon = getMoonPhase(date)
 
-  const [pour, contre, evolution, issue] = numbers.map(getCardByNumber)
-  const synthese = getCardByNumber(computeSynthesisNumber(numbers))
+  const numbers = picks.map((p) => p.n)
+  const [pour, contre, evolution, issue] = picks.map((p) => orientCard(getCardByNumber(p.n), p.reversed))
+  // La carte du centre se lit à l'endroit, sauf si elle revient : elle garde alors son sens de sortie
+  const synthNumber = computeSynthesisNumber(numbers)
+  const drawnTwin = [pour, contre, evolution, issue].find((c) => c.n === synthNumber)
+  const synthese = drawnTwin || orientCard(getCardByNumber(synthNumber), false)
   const cards = { pour, contre, evolution, issue, synthese }
 
   const opening = [
@@ -438,7 +516,7 @@ export function readCross({ question = '', theme, numbers, seed, date = new Date
     },
     interactions,
     balance: readBalance(cards),
-    timing: readTiming(rand, evolution, moon),
+    timing: readTiming(rand, cards, moon),
     verdict,
     score: Math.round(score * 10) / 10,
     advice:
@@ -455,7 +533,9 @@ export function readingToPlainText(reading, question) {
   if (question?.trim()) parts.push(`Question : ${question.trim()}`)
   parts.push(`Domaine : ${reading.themeLabel}`)
   parts.push(
-    `Cartes : ${reading.positions.map((p) => `${p.label} = ${p.card.name}`).join(' ; ')} ; Synthèse = ${reading.synthesis.card.name}`
+    `Cartes : ${reading.positions
+      .map((p) => `${p.label} = ${p.card.name}${p.card.reversed ? ' (à l’envers)' : ''}`)
+      .join(' ; ')} ; Synthèse = ${reading.synthesis.card.name}`
   )
   parts.push('', reading.opening)
   reading.positions.forEach((p) => parts.push('', p.text))

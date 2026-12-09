@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import CelestialCanvas from './CelestialCanvas'
 import OracleAdSlot from './OracleAdSlot'
 import { OracleCardBack, OracleCardFace } from './OracleCardArt'
-import { ORACLE_DECK, getCardByNumber } from './oracleDeck'
+import { DECK_SIZE, ORACLE_DECK, getCardByNumber } from './oracleDeck'
 import { playMediteReveal, playOuiReveal, playShuffleChime } from './oracleAudio'
 import {
   CROSS_POSITIONS,
@@ -11,6 +11,7 @@ import {
   computeSynthesisNumber,
   cryptoSeed,
   detectTheme,
+  drawOrientation,
   getMoonPhase,
   readCross,
   readingToPlainText,
@@ -57,12 +58,13 @@ export default function OracleCroixPage() {
   const [question, setQuestion] = useState('')
   const [themeOverride, setThemeOverride] = useState(null)
   const [deckOrder, setDeckOrder] = useState(() => ORACLE_DECK.map((c) => c.n))
-  const [picked, setPicked] = useState([]) // numéros de cartes, ordre = positions
+  const [picked, setPicked] = useState([]) // [{ n, reversed }], ordre = positions
   const [revealed, setRevealed] = useState(0) // nombre de cartes retournées (0..5)
   const [reading, setReading] = useState(null)
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [mobileAdVisible, setMobileAdVisible] = useState(true)
   const [copied, setCopied] = useState(false)
+  const [showDeck, setShowDeck] = useState(false)
 
   const [nanoStatus, setNanoStatus] = useState('unavailable')
   const [nanoState, setNanoState] = useState({ running: false, text: '', progress: null, error: '' })
@@ -99,7 +101,7 @@ export default function OracleCroixPage() {
   }
 
   const startReveal = useCallback(
-    (numbers) => {
+    (picks) => {
       setPhase('reveal')
       const seed = cryptoSeed()
       later(() => crossRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80)
@@ -112,7 +114,7 @@ export default function OracleCroixPage() {
       }
 
       later(() => {
-        const r = readCross({ question, theme, numbers, seed })
+        const r = readCross({ question, theme, picks, seed })
         setReading(r)
         setPhase('reading')
         if (soundEnabled) {
@@ -126,8 +128,8 @@ export default function OracleCroixPage() {
   )
 
   const handlePick = (n) => {
-    if (phase !== 'pick' || picked.includes(n) || picked.length >= PICK_COUNT) return
-    const next = [...picked, n]
+    if (phase !== 'pick' || picked.some((p) => p.n === n) || picked.length >= PICK_COUNT) return
+    const next = [...picked, { n, reversed: drawOrientation(getCardByNumber(n)) }]
     setPicked(next)
     if (next.length === PICK_COUNT) later(() => startReveal(next), 450)
   }
@@ -181,13 +183,16 @@ export default function OracleCroixPage() {
     }
   }
 
-  const synthesisNumber = picked.length === PICK_COUNT ? computeSynthesisNumber(picked) : null
+  const synthesisNumber =
+    picked.length === PICK_COUNT ? computeSynthesisNumber(picked.map((p) => p.n)) : null
   const crossCards = {
     pour: picked[0],
     contre: picked[1],
     evolution: picked[2],
     issue: picked[3],
-    synthese: synthesisNumber,
+    synthese: synthesisNumber
+      ? picked.find((p) => p.n === synthesisNumber) || { n: synthesisNumber, reversed: false }
+      : null,
   }
 
   const mood =
@@ -203,7 +208,7 @@ export default function OracleCroixPage() {
 
   const subtitle = {
     question: 'Posez votre question — ou gardez-la secrète — puis mélangez le jeu.',
-    shuffling: 'Les 32 cartes se mêlent entre la terre et les étoiles…',
+    shuffling: `Les ${DECK_SIZE} cartes se mêlent entre la terre et les étoiles…`,
     pick: `Laissez votre main choisir. Carte ${Math.min(picked.length + 1, PICK_COUNT)} sur ${PICK_COUNT} : ${
       CROSS_POSITIONS[Math.min(picked.length, PICK_COUNT - 1)].label.toLowerCase()
     }.`,
@@ -252,7 +257,7 @@ export default function OracleCroixPage() {
         <main className="tc-main oc-main">
           <section className="tc-hero">
             <p className="tc-kicker">
-              Tirage en croix · 32 cartes · <span title={moon.label}>{moon.symbol}</span>
+              Tirage en croix · {DECK_SIZE} cartes · <span title={moon.label}>{moon.symbol}</span>
             </p>
             <h1 className="tc-title">
               L’Oracle <span>de</span> Séléné
@@ -334,7 +339,7 @@ export default function OracleCroixPage() {
               </div>
               <div className="oc-fan">
                 {deckOrder.map((n, i) => {
-                  const isPicked = picked.includes(n)
+                  const isPicked = picked.some((p) => p.n === n)
                   const angle = (i / (deckOrder.length - 1) - 0.5) * 90
                   return (
                     <button
@@ -358,8 +363,8 @@ export default function OracleCroixPage() {
           {(phase === 'reveal' || phase === 'reading') && (
             <section className="oc-cross" ref={crossRef} aria-label="Tirage en croix">
               {CROSS_POSITIONS.map((pos, idx) => {
-                const n = crossCards[pos.key]
-                const card = n ? getCardByNumber(n) : null
+                const pick = crossCards[pos.key]
+                const card = pick ? getCardByNumber(pick.n) : null
                 const isUp = revealed > idx
                 return (
                   <div key={pos.key} className={`oc-slot oc-slot-${pos.slot}`}>
@@ -368,12 +373,19 @@ export default function OracleCroixPage() {
                         <div className="oc-flip-face oc-flip-back">
                           <OracleCardBack />
                         </div>
-                        <div className="oc-flip-face oc-flip-front">{card && <OracleCardFace card={card} />}</div>
+                        <div className={`oc-flip-face oc-flip-front ${pick?.reversed ? 'is-reversed' : ''}`}>
+                          {card && <OracleCardFace card={card} />}
+                        </div>
                       </div>
                     </div>
                     <span className="oc-slot-label">
                       <strong>{pos.short}</strong>
-                      {isUp && card ? <em>{card.name}</em> : null}
+                      {isUp && card ? (
+                        <em>
+                          {card.name}
+                          {pick.reversed ? ' ↻' : ''}
+                        </em>
+                      ) : null}
                     </span>
                   </div>
                 )
@@ -404,7 +416,7 @@ export default function OracleCroixPage() {
 
               {reading.positions.map((p, i) => (
                 <div key={p.key} className="oc-pos oc-step" style={{ '--d': i + 1 }}>
-                  <div className="oc-pos-thumb">
+                  <div className={`oc-pos-thumb ${p.card.reversed ? 'is-reversed' : ''}`}>
                     <OracleCardFace card={p.card} />
                   </div>
                   <div>
@@ -522,10 +534,32 @@ export default function OracleCroixPage() {
               <li><strong>Au centre — le cœur :</strong> la somme des quatre cartes, ramenée au jeu, révèle la clé.</li>
             </ol>
             <p className="oc-legend-note">
-              L’Oracle Terre &amp; Ciel compte 32 cartes originales : 16 cartes du Ciel (l’esprit, le mouvement,
-              l’imprévu) et 16 cartes de la Terre (le concret, la durée, le cœur des choses).{' '}
+              L’Oracle Terre &amp; Ciel compte {DECK_SIZE} cartes : des cartes du Ciel (l’esprit, le mouvement,
+              l’imprévu), des cartes de la Terre (le concret, la durée, le cœur des choses), quatre cartes de
+              saison qui datent les événements et huit personnages. Certaines cartes changent de sens
+              lorsqu’elles sortent à l’envers (↻).{' '}
               <Link to="/terre-et-ciel">Besoin d’une réponse simple ? Tirez la carte Oui ou Médite.</Link>
             </p>
+
+            <div className="oc-deck-toggle">
+              <button type="button" className="oc-ghost-btn" onClick={() => setShowDeck((v) => !v)} aria-expanded={showDeck}>
+                {showDeck ? 'Masquer le jeu' : `Voir les ${DECK_SIZE} cartes et leur sens`}
+              </button>
+            </div>
+            {showDeck && (
+              <ul className="oc-deck-grid">
+                {ORACLE_DECK.map((c) => (
+                  <li key={c.n} className="oc-deck-item">
+                    <div className="oc-deck-thumb">
+                      <OracleCardFace card={c} />
+                    </div>
+                    <strong>{c.name}</strong>
+                    <span>{c.keywords.filter((k) => k !== 'personnage').join(' · ')}</span>
+                    {c.rev && <em>↻ à l’envers : {c.rev.general.replace(/^Renversée?, /, '')}</em>}
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
           <div className="tc-bottom-ad-wrap">

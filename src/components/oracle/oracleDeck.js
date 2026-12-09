@@ -1,11 +1,15 @@
 /**
- * Oracle Terre & Ciel — jeu original de 32 cartes.
- * 16 cartes du Ciel (l'esprit, le mouvement, l'imprévu)
- * 16 cartes de la Terre (le concret, la durée, le cœur des choses)
+ * Oracle Terre & Ciel — 61 cartes.
+ *
+ * Numérotation et significations calquées sur la tradition de l'Oracle Gé
+ * (même numéro = même sens), mais noms, images et textes sont originaux.
  *
  * polarity : 2 très favorable · 1 favorable · 0 neutre · -1 délicate · -2 éprouvante
- * Chaque carte porte : une image (ce que « voit » la voyante), un sens par domaine,
- * une ombre (lecture quand la carte tombe en position d'obstacle) et un conseil.
+ * Champs optionnels :
+ *   amour / travail / argent : nuance par domaine (sinon `general` est utilisé)
+ *   rev     : sens quand la carte sort renversée (polarity, general, …)
+ *   season  : carte de saison qui date l'événement
+ *   person  : carte personnage (cartes 45 à 52)
  */
 
 export const REALMS = {
@@ -14,648 +18,592 @@ export const REALMS = {
 }
 
 export const ORACLE_DECK = [
-  // ─────────────────────────── LE CIEL ───────────────────────────
   {
-    n: 1,
-    id: 'aube',
-    name: 'L’Aube',
-    realm: 'ciel',
-    polarity: 1,
-    keywords: ['renouveau', 'premier pas', 'espoir'],
-    image: 'une lueur rose qui perce l’horizon, encore timide mais déjà certaine',
-    general:
-      'Un cycle neuf commence. Ce qui paraissait figé se remet doucement en mouvement, et vous sentez revenir l’envie.',
-    amour:
-      'Une relation entre dans une phase de renouveau : un regard change, une conversation rouvre une porte. Pour un cœur libre, une rencontre discrète au départ, mais lumineuse.',
-    travail:
-      'Un projet démarre ou redémarre. Les premiers résultats seront modestes, mais la direction est la bonne.',
-    argent:
-      'Une amélioration lente mais réelle se dessine. Le plus dur est derrière vous ; reste à poser des bases saines.',
-    ombre:
-      'Vous attendez un signe parfait pour commencer, et ce perfectionnisme retarde l’aube elle-même.',
-    conseil: 'Faites le premier pas, même petit : l’aube ne demande pas la permission de se lever.',
+    n: 1, id: 'soleil', glyph: 'soleil', name: 'L’Astre d’Or', realm: 'ciel', polarity: 2,
+    keywords: ['réussite', 'joie', 'ambition'],
+    image: 'un soleil plein, couronné de rayons, qui réchauffe tout ce qu’il touche',
+    general: 'La réussite est là. Joie, rayonnement, ambition comblée : ce que vous entreprenez est vu et récompensé.',
+    amour: 'Bonheur partagé, relation lumineuse et assumée au grand jour.',
+    travail: 'Succès visible, reconnaissance, ambition qui se réalise.',
+    argent: 'Période faste, projets rentables, rentrées d’argent.',
+    ombre: 'Trop de lumière éblouit : l’ambition vous fait oublier ceux qui vous entourent.',
+    conseil: 'Visez haut et montrez-vous : c’est votre moment.',
   },
   {
-    n: 2,
-    id: 'soleil',
-    name: 'Le Soleil d’Or',
-    realm: 'ciel',
-    polarity: 2,
-    keywords: ['réussite', 'joie', 'rayonnement'],
-    image: 'un soleil plein, couronné de rayons d’or, qui réchauffe tout ce qu’il touche',
-    general:
-      'C’est l’une des plus belles cartes du jeu : clarté, succès, vitalité. Ce que vous entreprenez est vu et reconnu.',
-    amour:
-      'Amour partagé, complicité, chaleur. Une relation au grand jour, assumée, dont on peut être fier. Un engagement est possible.',
-    travail:
-      'Reconnaissance, réussite visible, mise en lumière. On remarque enfin vos qualités ; une promotion ou un succès public est favorisé.',
-    argent:
-      'Période faste : rentrées d’argent, bonne nouvelle financière, projet rentable.',
-    ombre:
-      'Trop de lumière éblouit : l’orgueil ou le besoin de briller vous fait négliger ceux qui vous entourent.',
-    conseil: 'Montrez-vous. Ce n’est pas le moment de rester dans l’ombre ou de minimiser vos talents.',
+    n: 2, id: 'rose', glyph: 'rose', name: 'La Rose Ouverte', realm: 'terre', polarity: 2,
+    keywords: ['bonheur', 'harmonie', 'confiance'],
+    image: 'une rose épanouie, perlée de rosée, dont le parfum emplit l’air',
+    general: 'Bonheur et harmonie. Les choses s’accordent, la paix intérieure revient.',
+    amour: 'Vous pouvez avoir confiance en cette personne : le lien est sincère et doux.',
+    travail: 'Bonne entente, climat serein, collaboration harmonieuse.',
+    argent: 'Équilibre retrouvé, sérénité matérielle.',
+    ombre: 'Vous accordez votre confiance trop vite, ou vous fermez votre cœur par peur des épines.',
+    conseil: 'Faites confiance : ce lien mérite qu’on s’y abandonne.',
   },
   {
-    n: 3,
-    id: 'lune',
-    name: 'La Lune Voilée',
-    realm: 'ciel',
-    polarity: -1,
-    keywords: ['intuition', 'illusion', 'non-dit'],
-    image: 'un croissant derrière un voile de brume, qui éclaire à moitié le chemin',
-    general:
-      'Tout n’est pas encore visible. Votre intuition est forte, mais vos peurs aussi : il faut apprendre à distinguer l’une des autres.',
-    amour:
-      'Des émotions intenses mais floues. Un non-dit, une jalousie ou une attente idéalisée brouille la relation. Quelqu’un ne dit pas tout.',
-    travail:
-      'Climat incertain, informations incomplètes. Ne signez rien les yeux fermés et vérifiez ce qu’on vous promet.',
-    argent:
-      'Méfiance avec les promesses trop belles. Une dépense ou un placement mérite d’être examiné à la lumière du jour.',
-    ombre:
-      'Vous vous racontez une histoire. L’imagination comble les vides et crée des peurs qui n’ont pas lieu d’être.',
-    conseil: 'Écoutez votre intuition, mais vérifiez les faits avant d’agir.',
+    n: 3, id: 'printemps', glyph: 'bourgeon', name: 'Le Bourgeon', realm: 'terre', polarity: 0,
+    season: { name: 'le printemps', short: 'printemps' },
+    keywords: ['printemps', 'éclosion', 'moment'],
+    image: 'une branche nue sur laquelle éclatent les premiers bourgeons',
+    general: 'Carte de saison : elle date l’événement. Ce qui est en jeu se décidera au printemps, dans un délai de trois mois environ.',
+    ombre: 'Vous voulez récolter avant la saison : laissez le printemps faire son œuvre.',
+    conseil: 'Préparez le terrain : le moment arrive avec le printemps.',
   },
   {
-    n: 4,
-    id: 'etoile',
-    name: 'L’Étoile Guide',
-    realm: 'ciel',
-    polarity: 2,
-    keywords: ['protection', 'chance', 'foi'],
+    n: 4, id: 'atre', glyph: 'feu', name: 'L’Âtre', realm: 'terre', polarity: 1,
+    keywords: ['foyer', 'famille', 'maison'],
+    image: 'un feu qui crépite dans la cheminée d’une maison accueillante',
+    general: 'La chaleur du foyer. La famille, la maison et les proches sont au cœur de la question.',
+    amour: 'Vie de famille, projet de foyer, tendresse du quotidien.',
+    travail: 'Travail proche de la maison, ambiance familiale, entreprise de famille.',
+    argent: 'Dépenses ou projets liés au logement et à la famille.',
+    ombre: 'Le confort du foyer vous retient de vivre ce que vous désirez vraiment.',
+    conseil: 'Prenez soin de votre maison et de ceux qui l’habitent : tout part de là.',
+  },
+  {
+    n: 5, id: 'cite', glyph: 'cite', name: 'La Cité', realm: 'terre', polarity: 0,
+    keywords: ['ville', 'foule', 'agitation'],
+    image: 'deux tours dressées au-dessus des toits d’une ville animée',
+    general: 'La ville, la foule, l’agitation. La situation se joue en milieu urbain ou au milieu de beaucoup de monde.',
+    amour: 'Une rencontre en ville ou en sortie ; attention à vous perdre dans le tourbillon social.',
+    travail: 'Grande entreprise, administration, déplacement en ville, beaucoup d’interlocuteurs.',
+    ombre: 'Le bruit autour de vous couvre votre voix intérieure.',
+    conseil: 'Au milieu de la foule, gardez votre cap.',
+  },
+  {
+    n: 6, id: 'coeurs', glyph: 'coeurs', name: 'Les Cœurs Liés', realm: 'ciel', polarity: 2,
+    keywords: ['amour', 'relation', 'rencontre'],
+    image: 'deux cœurs d’or reliés par un fil de lumière',
+    general: 'Une relation, une rencontre, de l’amour. Deux êtres se trouvent.',
+    amour: 'Amour réciproque, rencontre importante, relation qui se noue ou se renforce.',
+    travail: 'Une alliance, une relation de travail précieuse.',
+    ombre: 'Vous attendez tout de l’autre et vous oubliez de vous aimer vous-même.',
+    conseil: 'Ouvrez votre cœur : l’autre n’attend qu’un signe.',
+  },
+  {
+    n: 7, id: 'des', glyph: 'des', name: 'Les Dés', realm: 'ciel', polarity: 1,
+    keywords: ['hasard', 'imprévu', 'chance'],
+    image: 'deux dés d’ivoire qui roulent encore sur un tapis d’étoiles',
+    general: 'Le hasard et l’imprévu s’en mêlent. La chance peut tourner en votre faveur.',
+    amour: 'Une rencontre de hasard, un coup du sort inattendu.',
+    travail: 'Une opportunité imprévue ; une part de chance dans la réussite.',
+    argent: 'Jeux de hasard, gain inattendu… mais rien de garanti.',
+    ombre: 'Vous laissez le hasard décider à votre place.',
+    conseil: 'Tentez votre chance, sans miser ce que vous ne pouvez pas perdre.',
+  },
+  {
+    n: 8, id: 'toile', glyph: 'toile', name: 'La Toile', realm: 'terre', polarity: -2,
+    keywords: ['chagrin', 'douleur', 'peine'],
+    image: 'une toile tissée dans un coin sombre, perlée de gouttes comme des larmes',
+    general: 'Une douleur profonde, de la tristesse, du chagrin. Une peine qui demande du temps pour guérir.',
+    amour: 'Chagrin d’amour, blessure du cœur.',
+    travail: 'Déception professionnelle qui touche profondément.',
+    ombre: 'Vous restez prisonnier d’une peine ancienne, comme pris dans une toile.',
+    conseil: 'Accordez-vous le droit d’être triste : c’est le début de la guérison.',
+    rev: {
+      polarity: 1,
+      general: 'Renversée, la toile se défait : l’espoir d’un changement apparaît, la peine commence à se dissiper.',
+      ombre: 'Vous n’osez pas encore croire au changement qui s’annonce.',
+      conseil: 'Croyez au changement : la toile se déchire déjà.',
+    },
+  },
+  {
+    n: 9, id: 'spirale', glyph: 'spirale', name: 'La Spirale Lente', realm: 'terre', polarity: -1,
+    keywords: ['retard', 'lenteur', 'patience'],
+    image: 'une coquille enroulée qui avance pas à pas sur une pierre mouillée',
+    general: 'Retard et lenteur. Les choses avancent, mais beaucoup moins vite que vous ne le voudriez.',
+    amour: 'La relation prend son temps ; une réponse se fait attendre.',
+    travail: 'Dossier qui traîne, décision repoussée.',
+    argent: 'Paiement en retard, rentrée d’argent différée.',
+    ombre: 'L’impatience vous fait douter de ce qui progresse pourtant.',
+    conseil: 'Patience : lent ne veut pas dire jamais.',
+  },
+  {
+    n: 10, id: 'barque', glyph: 'barque', name: 'La Barque', realm: 'ciel', polarity: 0,
+    keywords: ['voyage', 'changement de cap', 'départ'],
+    image: 'une barque aux voiles gonflées qui quitte le rivage au lever du jour',
+    general: 'Un voyage ou un changement de direction. Vous quittez un rivage pour un autre.',
+    amour: 'La relation change de cap ; une rencontre en voyage est possible.',
+    travail: 'Mutation, déplacement, réorientation.',
+    ombre: 'Vous changez de cap pour fuir plutôt que pour avancer.',
+    conseil: 'Larguez les amarres, mais choisissez votre port.',
+  },
+  {
+    n: 11, id: 'criniere', glyph: 'criniere', name: 'La Crinière', realm: 'terre', polarity: 2,
+    keywords: ['courage', 'énergie', 'force'],
+    image: 'une crinière fauve et dorée, rayonnante comme un soleil vivant',
+    general: 'Courage, énergie et force. Vous avez en vous la puissance nécessaire pour affronter la situation.',
+    amour: 'Vous osez enfin : déclaration, prise de position, affirmation de soi.',
+    travail: 'Énergie conquérante, leadership, combativité récompensée.',
+    ombre: 'La force devient orgueil ou colère si vous ne la maîtrisez pas.',
+    conseil: 'Osez : votre courage fera la différence.',
+  },
+  {
+    n: 12, id: 'lame', glyph: 'lame', name: 'La Lame', realm: 'terre', polarity: -2,
+    keywords: ['agressivité', 'méchanceté', 'violence'],
+    image: 'une lame nue qui luit froidement dans la pénombre',
+    general: 'Agressivité, méchanceté, violence des mots ou des actes. Quelqu’un ou quelque chose blesse.',
+    amour: 'Paroles blessantes, dispute violente, relation qui fait mal.',
+    travail: 'Conflit dur, attaque d’un rival, climat agressif.',
+    ombre: 'Votre propre colère se retourne contre vous.',
+    conseil: 'Protégez-vous et ne répondez pas à la violence par la violence.',
+  },
+  {
+    n: 13, id: 'chrysalide', glyph: 'papillon', name: 'La Chrysalide', realm: 'ciel', polarity: 1,
+    keywords: ['changement', 'métamorphose', 'renouveau'],
+    image: 'un papillon aux ailes d’or qui s’extrait doucement de son cocon',
+    general: 'Changement et métamorphose. Vous êtes en train de devenir quelqu’un d’autre, et c’est une bonne chose.',
+    amour: 'La relation se transforme, ou vous changez votre manière d’aimer.',
+    travail: 'Évolution, changement de poste ou de méthode.',
+    ombre: 'Vous résistez à un changement déjà commencé.',
+    conseil: 'Laissez-vous transformer : vos ailes sont prêtes.',
+  },
+  {
+    n: 14, id: 'miroir', glyph: 'miroir', name: 'Le Miroir de l’Âme', realm: 'ciel', polarity: 0,
+    keywords: ['pensées', 'psyché', 'mental'],
+    image: 'un miroir ovale où se reflète un œil grand ouvert',
+    general: 'Le mental, la psyché, les pensées. Tout se joue dans votre tête : vos réflexions, vos peurs, vos convictions.',
+    amour: 'Vous pensez beaucoup à cette personne ; le lien est d’abord intellectuel.',
+    travail: 'Réflexion, stratégie, travail intellectuel.',
+    ombre: 'Vous ruminez au lieu d’agir.',
+    conseil: 'Apaisez votre esprit : vos pensées ne sont pas des certitudes.',
+  },
+  {
+    n: 15, id: 'anneaux', glyph: 'anneaux', name: 'Les Anneaux Mêlés', realm: 'terre', polarity: 0,
+    keywords: ['attirance', 'désir', 'lien charnel'],
+    image: 'deux anneaux de feu entrelacés qui ne peuvent plus se séparer',
+    general: 'Une dépendance physique entre deux personnes : attirance, désir, lien charnel très fort.',
+    amour: 'Attirance intense, passion physique ; reste à savoir si le cœur suit.',
+    ombre: 'Le désir vous attache à quelqu’un qui ne vous fait pas de bien.',
+    conseil: 'Écoutez votre corps, mais demandez aussi son avis à votre cœur.',
+  },
+  {
+    n: 16, id: 'roue', glyph: 'roue', name: 'La Roue du Moulin', realm: 'terre', polarity: -1,
+    keywords: ['souci', 'tracas', 'contretemps'],
+    image: 'une roue de moulin qui grince sous le poids de l’eau',
+    general: 'Un petit souci, un tracas passager. Rien de grave, mais cela occupe l’esprit.',
+    ombre: 'Vous faites d’un petit souci une montagne.',
+    conseil: 'Réglez ce tracas tout de suite, avant qu’il ne grossisse.',
+    rev: {
+      polarity: -2,
+      general: 'Renversée, la roue se bloque : la difficulté est plus sérieuse qu’un simple tracas et demande d’être prise à bras-le-corps.',
+      ombre: 'Vous laissez un vrai problème s’installer en espérant qu’il passe seul.',
+      conseil: 'Affrontez cette difficulté maintenant, et faites-vous aider.',
+    },
+  },
+  {
+    n: 17, id: 'etoile', glyph: 'etoile', name: 'L’Étoile Gardienne', realm: 'ciel', polarity: 2,
+    keywords: ['protection', 'bonne étoile', 'foi'],
     image: 'une étoile plus brillante que les autres, fixe au-dessus de votre route',
-    general:
-      'Vous êtes guidé et protégé. Une chance réelle accompagne la situation, à condition de garder le cap.',
-    amour:
-      'Un lien sincère, presque prédestiné. Espoir fondé pour un couple ; pour un célibataire, une rencontre qui ressemble à une évidence.',
-    travail:
-      'Inspiration et bonne étoile : une opportunité arrive par chance ou par recommandation. Vos idées ont de l’avenir.',
-    argent:
-      'Une aide ou un coup de chance améliore la situation. Les démarches engagées aboutissent favorablement.',
-    ombre:
-      'Vous comptez trop sur la chance et pas assez sur vous-même ; l’espoir devient attente passive.',
-    conseil: 'Gardez la foi et votre cap : la direction que vous sentez juste l’est vraiment.',
+    general: 'Vous êtes protégé. Une bonne étoile veille sur vous et sur la situation.',
+    amour: 'Un lien protégé, une relation qui vous fait du bien.',
+    travail: 'Un appui, une protection, une chance qui vous accompagne.',
+    ombre: 'Vous comptez sur la protection et oubliez d’agir.',
+    conseil: 'Avancez en confiance : vous êtes protégé.',
   },
   {
-    n: 5,
-    id: 'vent',
-    name: 'Le Vent du Large',
-    realm: 'ciel',
-    polarity: 1,
-    keywords: ['changement', 'voyage', 'liberté'],
-    image: 'des voiles gonflées par un vent franc qui pousse vers le large',
-    general:
-      'Le mouvement s’accélère. Un changement de décor, un déplacement ou une décision rapide fait bouger les lignes.',
-    amour:
-      'Besoin d’air et de nouveauté dans la relation. Une rencontre en voyage ou loin de chez vous est possible. Évitez les liens qui étouffent.',
-    travail:
-      'Mobilité, mutation, nouveaux horizons. Une proposition venue d’ailleurs ou un changement de poste se profile.',
-    argent:
-      'L’argent circule : il entre et sort vite. Bonne période pour bouger, moins pour immobiliser.',
-    ombre:
-      'La fuite en avant : vous changez de cap pour ne pas affronter ce qui vous dérange vraiment.',
-    conseil: 'Laissez le vent vous porter, mais tenez fermement le gouvernail.',
+    n: 18, id: 'berceau', glyph: 'berceau', name: 'Le Berceau', realm: 'terre', polarity: 2,
+    keywords: ['naissance', 'grossesse', 'commencement'],
+    image: 'un berceau d’osier baigné de lumière, une couverture brodée d’étoiles',
+    general: 'Une naissance ou une grossesse, dans votre entourage ou pour vous. Au sens large, quelque chose de neuf voit le jour.',
+    amour: 'Projet d’enfant, naissance dans la famille, renouveau du couple.',
+    travail: 'Naissance d’un projet, création.',
+    ombre: 'Vous craignez ce qui commence, de peur de ne pas savoir en prendre soin.',
+    conseil: 'Accueillez ce qui naît avec douceur.',
+    rev: {
+      polarity: -1,
+      general: 'Renversé, le berceau annonce un passage difficile : un commencement compliqué, une attente éprouvante, un projet qui peine à voir le jour.',
+      ombre: 'Vous forcez une naissance qui demande encore du temps.',
+      conseil: 'Entourez-vous et prenez soin de vous pendant ce passage.',
+    },
   },
   {
-    n: 6,
-    id: 'orage',
-    name: 'L’Orage',
-    realm: 'ciel',
-    polarity: -2,
-    keywords: ['conflit', 'rupture', 'choc'],
-    image: 'un ciel noir zébré d’éclairs, juste avant que la pluie ne lave tout',
-    general:
-      'Une tension accumulée éclate. Le choc est réel, mais l’orage nettoie l’air : après lui, on respire mieux.',
-    amour:
-      'Dispute, crise ou remise en question brutale. Des paroles fortes sont échangées. Ce qui survit à cet orage en sortira plus vrai.',
-    travail:
-      'Conflit avec la hiérarchie ou un collègue, changement imposé. Restez factuel et ne prenez pas de décision sous la colère.',
-    argent:
-      'Dépense imprévue ou mauvaise surprise. Prudence absolue avant tout engagement.',
-    ombre:
-      'La colère retenue trop longtemps : vous accumulez au lieu de dire, et l’explosion menace.',
-    conseil: 'Mettez-vous à l’abri, laissez passer la tempête, puis parlez à tête reposée.',
+    n: 19, id: 'pieces', glyph: 'pieces', name: 'Les Pièces d’Or', realm: 'terre', polarity: 2,
+    keywords: ['argent', 'richesse', 'aisance'],
+    image: 'une pile de pièces d’or qui brillent à la lueur d’une lampe',
+    general: 'La richesse, l’argent. Une amélioration matérielle nette.',
+    amour: 'Un partenaire aisé, ou des questions d’argent dans le couple.',
+    travail: 'Augmentation, contrat avantageux, travail bien payé.',
+    argent: 'Très bonne carte d’argent : gains, rentrées, aisance.',
+    ombre: 'L’argent devient la mesure de tout.',
+    conseil: 'Recevez l’abondance, et faites-la circuler.',
   },
   {
-    n: 7,
-    id: 'arc',
-    name: 'L’Arc-en-Ciel',
-    realm: 'ciel',
-    polarity: 2,
-    keywords: ['réconciliation', 'promesse', 'apaisement'],
-    image: 'un arc de sept couleurs qui relie deux rives après la pluie',
-    general:
-      'Après l’épreuve, l’apaisement. Une situation tendue se dénoue et laisse place à une promesse sincère.',
-    amour:
-      'Réconciliation, retour, pardon. Un lien que vous pensiez abîmé se répare. Belle carte pour une seconde chance.',
-    travail:
-      'Un malentendu se dissipe ; une collaboration repart sur de bonnes bases. Le climat s’éclaircit nettement.',
-    argent:
-      'Un litige se règle, un remboursement ou une aide arrive. Fin d’une période de restriction.',
-    ombre:
-      'Vous voulez la paix à tout prix, quitte à pardonner trop vite ce qui mérite d’être dit.',
-    conseil: 'Tendez la main la première : l’arc-en-ciel n’apparaît que si quelqu’un ose regarder le ciel.',
+    n: 20, id: 'coupes', glyph: 'coupes', name: 'Les Coupes Levées', realm: 'ciel', polarity: 2,
+    keywords: ['fête', 'mariage', 'réunion'],
+    image: 'deux coupes de cristal qui se touchent dans un tintement joyeux',
+    general: 'La fête, une réunion joyeuse, un mariage. On célèbre quelque chose.',
+    amour: 'Mariage, fiançailles, célébration de l’amour.',
+    travail: 'Succès fêté, événement professionnel heureux.',
+    ombre: 'La fête masque une inquiétude que vous ne voulez pas regarder.',
+    conseil: 'Célébrez : la joie partagée attire la joie.',
   },
   {
-    n: 8,
-    id: 'comete',
-    name: 'La Comète',
-    realm: 'ciel',
-    polarity: 1,
-    keywords: ['imprévu', 'coup de foudre', 'accélération'],
-    image: 'une traînée de feu qui traverse la nuit sans prévenir',
-    general:
-      'L’inattendu s’invite. Un événement soudain bouscule vos plans — le plus souvent pour le meilleur.',
-    amour:
-      'Coup de foudre, passion soudaine, rencontre fulgurante. Intense, mais il faudra vérifier que la flamme dure.',
-    travail:
-      'Opportunité éclair à saisir vite. Une idée, un contact ou une proposition arrive de nulle part.',
-    argent:
-      'Gain inattendu ou dépense impulsive : la comète va dans les deux sens. Gardez la tête froide.',
-    ombre:
-      'L’impatience : vous voulez tout, tout de suite, et vous brûlez des étapes nécessaires.',
-    conseil: 'Saisissez l’occasion quand elle passe, elle ne repassera pas de sitôt.',
+    n: 21, id: 'troislunes', glyph: 'troislunes', name: 'Les Trois Croissants', realm: 'ciel', polarity: 0,
+    keywords: ['événement', 'imminent', 'tournant'],
+    image: 'trois croissants de lune alignés comme un présage dans le ciel',
+    general: 'Un événement important arrive très bientôt. Le tournant est imminent.',
+    ombre: 'Vous redoutez l’événement qui vient au lieu de vous y préparer.',
+    conseil: 'Tenez-vous prêt : cela arrive maintenant.',
   },
   {
-    n: 9,
-    id: 'oiseau',
-    name: 'L’Oiseau Messager',
-    realm: 'ciel',
-    polarity: 1,
-    keywords: ['nouvelle', 'message', 'communication'],
-    image: 'un oiseau aux ailes d’or qui porte un pli scellé dans son bec',
-    general:
-      'Une nouvelle arrive. Un message, un appel ou une réponse attendue débloque la situation.',
-    amour:
-      'Un message, un signe, un retour de contact. La communication est la clé : ce qui se dit maintenant compte.',
-    travail:
-      'Réponse à une candidature, un mail important, un contrat. Les échanges sont favorisés ; relancez si besoin.',
-    argent:
-      'Un courrier ou une information financière tombe à point. Une démarche administrative avance.',
-    ombre:
-      'Les malentendus : un message mal interprété, ou une parole que vous attendez de l’autre au lieu de la dire vous-même.',
-    conseil: 'Écrivez ce message que vous repoussez : il est attendu.',
+    n: 22, id: 'flamme', glyph: 'bougie', name: 'La Flamme Intérieure', realm: 'ciel', polarity: 1,
+    keywords: ['intuition', 'voyance', 'clairvoyance'],
+    image: 'une bougie dont la flamme reste droite malgré le vent',
+    general: 'Les dons de voyance, l’intuition. Vous sentez les choses avant qu’elles n’arrivent.',
+    amour: 'Votre intuition sur cette personne est juste.',
+    travail: 'Fiez-vous à votre flair : il vous guide bien.',
+    ombre: 'Vous doutez de votre intuition et écoutez les autres à sa place.',
+    conseil: 'Faites confiance à ce que vous ressentez.',
   },
   {
-    n: 10,
-    id: 'nuage',
-    name: 'Le Nuage Gris',
-    realm: 'ciel',
-    polarity: -1,
-    keywords: ['doute', 'mélancolie', 'attente'],
-    image: 'un nuage lourd qui voile le soleil sans pour autant l’éteindre',
-    general:
-      'Une période de doute ou de fatigue morale. Rien de grave, mais un manque de clarté qui pèse sur l’humeur.',
-    amour:
-      'Froideur passagère, distance, routine. On s’éloigne sans conflit, par lassitude. Il faut raviver la flamme.',
-    travail:
-      'Démotivation, projet qui stagne, manque de reconnaissance. La situation n’est pas bloquée, seulement ralentie.',
-    argent:
-      'Finances ternes, sans catastrophe. Attendez une meilleure fenêtre pour les grandes décisions.',
-    ombre:
-      'Le pessimisme : vous voyez la pluie partout et vous ne remarquez plus les éclaircies.',
-    conseil: 'Patientez sans vous replier : les nuages passent toujours plus vite qu’on ne le croit.',
+    n: 23, id: 'marteau', glyph: 'marteau', name: 'Le Marteau', realm: 'terre', polarity: 0,
+    keywords: ['travail', 'effort', 'ouvrage'],
+    image: 'un marteau et un ciseau posés sur l’établi, prêts à l’ouvrage',
+    general: 'Le travail. C’est par l’effort et le métier que la situation se règle.',
+    amour: 'La relation demande du travail et de la constance.',
+    travail: 'Travail, emploi, tâches concrètes : la carte du métier par excellence.',
+    argent: 'L’argent viendra du travail, pas de la chance.',
+    ombre: 'Vous vous réfugiez dans le travail pour ne pas penser au reste.',
+    conseil: 'Mettez-vous à l’ouvrage : les résultats suivront.',
   },
   {
-    n: 11,
-    id: 'constellation',
-    name: 'La Constellation',
-    realm: 'ciel',
-    polarity: 1,
-    keywords: ['entourage', 'soutien', 'alliances'],
-    image: 'des étoiles reliées entre elles par des fils de lumière, formant une figure',
-    general:
-      'Vous n’êtes pas seul. Les autres jouent un rôle décisif : amis, famille ou réseau vous soutiennent.',
-    amour:
-      'L’entourage influence la relation, en bien le plus souvent. Une rencontre par des amis est favorisée.',
-    travail:
-      'Travail d’équipe, réseau, recommandations. Une alliance ou un partenariat fait avancer les choses.',
-    argent:
-      'Aide d’un proche, bon conseil, projet collectif. Unir vos forces est plus rentable que d’agir seul.',
-    ombre:
-      'Vous écoutez trop les avis des autres et vous ne savez plus ce que vous, vous voulez.',
-    conseil: 'Demandez de l’aide : quelqu’un autour de vous n’attend que ça.',
+    n: 24, id: 'ete', glyph: 'ete', name: 'Le Soleil d’Été', realm: 'ciel', polarity: 0,
+    season: { name: 'l’été', short: 'été' },
+    keywords: ['été', 'plénitude', 'moment'],
+    image: 'un soleil haut au-dessus des blés mûrs',
+    general: 'Carte de saison : elle date l’événement. Ce qui est en jeu se décidera en été, dans trois mois au plus.',
+    ombre: 'Vous voulez tout avant la saison : patientez jusqu’à l’été.',
+    conseil: 'Préparez-vous : l’été apportera la réponse.',
   },
   {
-    n: 12,
-    id: 'eclipse',
-    name: 'L’Éclipse',
-    realm: 'ciel',
-    polarity: -2,
-    keywords: ['blocage', 'secret', 'retard'],
-    image: 'un soleil noir cerclé de feu, le temps suspendu au milieu du jour',
-    general:
-      'Quelque chose est caché ou bloqué. Un retard, un secret ou une influence extérieure empêche la situation d’avancer pour l’instant.',
-    amour:
-      'Une part de l’histoire reste dans l’ombre : un tiers, un secret, un engagement ailleurs. La relation ne peut s’épanouir tant que la lumière n’est pas faite.',
-    travail:
-      'Dossier bloqué, décision reportée, jeu de coulisses. Protégez vos idées et vos documents.',
-    argent:
-      'Retard de paiement ou somme qui se fait attendre. Ne comptez pas sur cet argent avant de l’avoir.',
-    ombre:
-      'Ce que vous refusez de voir vous gouverne : une vérité que vous connaissez déjà, au fond.',
-    conseil: 'Ne forcez rien : une éclipse ne dure jamais. Attendez que la lumière revienne pour trancher.',
+    n: 25, id: 'sceau', glyph: 'sceau', name: 'Le Sceau', realm: 'ciel', polarity: 0,
+    keywords: ['certitude', 'confirmation', 'évidence'],
+    image: 'un sceau de cire rouge, frappé d’un éclair, posé au bas d’un pli',
+    general: 'Une certitude, une confirmation. Ce qui est annoncé par les cartes voisines arrivera bel et bien.',
+    ombre: 'Vous demandez encore des preuves alors que tout est déjà confirmé.',
+    conseil: 'Ne doutez plus : c’est confirmé.',
   },
   {
-    n: 13,
-    id: 'pluie',
-    name: 'La Pluie Fine',
-    realm: 'ciel',
-    polarity: 0,
-    keywords: ['libération', 'émotions', 'purification'],
-    image: 'une pluie douce qui lave les pierres et fait briller les feuilles',
-    general:
-      'Des émotions remontent et ont besoin de s’exprimer. Ces larmes ne sont pas un échec : elles nettoient.',
-    amour:
-      'Moment de sensibilité, de vérité émotionnelle. Pleurer ensemble, se dire les choses : la relation peut en sortir plus tendre.',
-    travail:
-      'Fin d’une période de pression, besoin de lâcher prise. Un nettoyage s’impose : tâches, contacts, priorités.',
-    argent:
-      'Petites fuites d’argent à surveiller. Faites le tri dans vos abonnements et dépenses.',
-    ombre:
-      'Vous retenez vos émotions et elles débordent ailleurs, en fatigue ou en irritabilité.',
-    conseil: 'Laissez couler ce qui doit couler : après la pluie, la terre est plus fertile.',
+    n: 26, id: 'dunes', glyph: 'dunes', name: 'Les Dunes', realm: 'terre', polarity: -2,
+    keywords: ['stérilité', 'aridité', 'vide'],
+    image: 'des dunes sans fin sous un soleil blanc, sans une goutte d’eau',
+    general: 'La stérilité : rien ne pousse pour l’instant. Une période aride, où les efforts ne donnent pas de fruits.',
+    amour: 'Relation qui s’assèche, manque de tendresse, désert affectif.',
+    travail: 'Projet qui ne décolle pas, efforts sans résultat.',
+    argent: 'Ressources qui se tarissent.',
+    ombre: 'Vous arrosez un sol où rien ne poussera.',
+    conseil: 'Cherchez une autre terre : ici, rien ne poussera pour l’instant.',
   },
   {
-    n: 14,
-    id: 'zenith',
-    name: 'Le Zénith',
-    realm: 'ciel',
-    polarity: 2,
-    keywords: ['accomplissement', 'sommet', 'victoire'],
-    image: 'le soleil au point le plus haut du ciel, sans aucune ombre au sol',
-    general:
-      'Le point culminant : un objectif est atteint, une victoire est acquise. Vous récoltez la reconnaissance de vos efforts.',
-    amour:
-      'Plénitude amoureuse, engagement, projet de vie. Une relation arrive à maturité et se concrétise.',
-    travail:
-      'Succès majeur, objectif atteint, réussite d’examen ou de concours. C’est le moment de viser haut.',
-    argent:
-      'Sommet financier : gain important, contrat signé, réussite d’un investissement.',
-    ombre:
-      'Une fois au sommet, la peur de redescendre vous paralyse ; vous n’osez plus rien changer.',
-    conseil: 'Visez le plus haut : votre énergie actuelle le permet.',
+    n: 27, id: 'hirondelle', glyph: 'oiseau', name: 'L’Hirondelle', realm: 'ciel', polarity: 1,
+    keywords: ['nouvelles', 'message', 'contact'],
+    image: 'une hirondelle qui porte un pli scellé dans son bec',
+    general: 'Des nouvelles, un nouveau contact. Un message arrive et fait bouger la situation.',
+    amour: 'Un message, un retour de contact, une nouvelle personne.',
+    travail: 'Une réponse, un mail important, un nouvel interlocuteur.',
+    ombre: 'Vous attendez un message que vous pourriez envoyer vous-même.',
+    conseil: 'Restez joignable : la nouvelle arrive.',
   },
   {
-    n: 15,
-    id: 'crepuscule',
-    name: 'Le Crépuscule',
-    realm: 'ciel',
-    polarity: -1,
-    keywords: ['fin de cycle', 'lâcher-prise', 'transition'],
-    image: 'un ciel pourpre où le jour se retire lentement derrière les collines',
-    general:
-      'Une page se tourne. Quelque chose touche à sa fin, naturellement, pour laisser place à autre chose.',
-    amour:
-      'Fin d’une histoire ou d’une manière de s’aimer. Si le lien doit continuer, il devra se réinventer.',
-    travail:
-      'Fin de contrat, de mission ou d’un état d’esprit. Préparez la suite plutôt que de retenir ce qui part.',
-    argent:
-      'Une source de revenus se tarit ou se transforme. Anticipez pour éviter d’être surpris.',
-    ombre:
-      'Vous vous accrochez à ce qui est déjà terminé, et cela vous empêche de voir ce qui commence.',
-    conseil: 'Acceptez la fin avec gratitude : la nuit précède toujours une autre aube.',
+    n: 28, id: 'present', glyph: 'cadeau', name: 'Le Présent', realm: 'terre', polarity: 1,
+    keywords: ['cadeau', 'surprise', 'générosité'],
+    image: 'un coffret noué d’un ruban d’or, posé sur un velours sombre',
+    general: 'Vous allez recevoir un cadeau, une attention, une surprise agréable.',
+    amour: 'Une attention tendre, une preuve d’amour.',
+    argent: 'Un don, une aide, un petit bonus.',
+    ombre: 'Vous ne savez pas recevoir sans vous sentir redevable.',
+    conseil: 'Acceptez ce qu’on vous offre avec gratitude.',
+    rev: {
+      polarity: 1,
+      general: 'Renversé, c’est vous qui offrez : un cadeau, un geste, un soutien que vous apportez à quelqu’un.',
+      ombre: 'Vous donnez pour être aimé.',
+      conseil: 'Offrez sans rien attendre en retour.',
+    },
   },
   {
-    n: 16,
-    id: 'voielactee',
-    name: 'La Voie Lactée',
-    realm: 'ciel',
-    polarity: 1,
-    keywords: ['destin', 'sens', 'élévation'],
-    image: 'un fleuve d’étoiles qui traverse toute la voûte céleste',
-    general:
-      'La situation dépasse le simple hasard : elle a un sens dans votre chemin de vie. Ce qui arrive vous fait grandir.',
-    amour:
-      'Un lien karmique, profond, qui vous transforme. Rencontre d’âme ou relation qui donne du sens.',
-    travail:
-      'Appel vers une activité plus alignée avec vos valeurs. Une vocation se précise.',
-    argent:
-      'L’argent n’est pas le vrai sujet : ce que vous cherchez est une sécurité intérieure. Les choses matérielles suivront.',
-    ombre:
-      'Vous attendez un destin tout tracé et oubliez que le chemin se fait aussi en marchant.',
-    conseil: 'Prenez de la hauteur : demandez-vous ce que cette situation veut vous apprendre.',
+    n: 29, id: 'pacte', glyph: 'pont', name: 'Le Pacte', realm: 'terre', polarity: 1,
+    keywords: ['accord', 'fraternité', 'alliance'],
+    image: 'un pont de pierre où deux mains se serrent au-dessus de l’eau',
+    general: 'Une relation fraternelle, un accord. On se serre la main, on s’entend.',
+    amour: 'Complicité, amitié solide, réconciliation.',
+    travail: 'Accord, partenariat, contrat moral, bonne entente avec un associé.',
+    argent: 'Transaction honnête, accord financier.',
+    ombre: 'Vous acceptez un accord qui ne vous convient pas pour éviter le conflit.',
+    conseil: 'Tendez la main : l’autre est prêt à la saisir.',
+  },
+  {
+    n: 30, id: 'comptoir', glyph: 'balance', name: 'Le Comptoir', realm: 'terre', polarity: 0,
+    keywords: ['commerce', 'échange', 'négociation'],
+    image: 'une balance de marchand aux plateaux de cuivre, chargée de marchandises',
+    general: 'Le commerce, les échanges. Il est question d’acheter, de vendre, de négocier.',
+    amour: 'Une relation où chacun donne et reçoit ; attention aux comptes entre vous.',
+    travail: 'Commerce, vente, négociation, relation client.',
+    argent: 'Achat, vente, transaction à mener avec attention.',
+    ombre: 'Vous calculez tout, même ce qui devrait être gratuit.',
+    conseil: 'Négociez : un bon échange satisfait les deux parties.',
+  },
+  {
+    n: 31, id: 'lanterne', glyph: 'lanterne', name: 'La Lanterne Fidèle', realm: 'terre', polarity: 1,
+    keywords: ['fidélité', 'loyauté', 'ami sûr'],
+    image: 'une lanterne qui veille toute la nuit au seuil de la porte',
+    general: 'La fidélité. Quelqu’un de loyal est à vos côtés, ou c’est votre propre loyauté qui est en jeu.',
+    amour: 'Partenaire fidèle, relation sûre.',
+    travail: 'Collègue ou associé loyal, fidélité d’un client.',
+    ombre: 'Vous restez fidèle à ce qui ne vous l’est plus.',
+    conseil: 'Appuyez-vous sur ceux qui sont toujours là.',
+  },
+  {
+    n: 32, id: 'vipere', glyph: 'serpent', name: 'La Vipère', realm: 'terre', polarity: -2,
+    keywords: ['mensonge', 'ragots', 'hypocrisie'],
+    image: 'un serpent lové dans l’herbe haute, langue fourchue au vent',
+    general: 'Mensonges et ragots. On parle dans votre dos, ou on ne vous dit pas la vérité.',
+    amour: 'Mensonge dans le couple, ou entourage qui médit sur votre relation.',
+    travail: 'Rumeurs, hypocrisie, collègue qui manœuvre.',
+    argent: 'Promesses mensongères : lisez les petites lignes.',
+    ombre: 'Vous prêtez l’oreille aux ragots et ils vous empoisonnent.',
+    conseil: 'Ne croyez que ce que vous voyez, et parlez peu.',
+  },
+  {
+    n: 33, id: 'caducee', glyph: 'caducee', name: 'Le Caducée', realm: 'ciel', polarity: 0,
+    keywords: ['santé', 'soins', 'médecine'],
+    image: 'un bâton ailé autour duquel s’enroulent deux rubans de lumière',
+    general: 'La santé et les soins. Il est temps de prendre soin de vous, de consulter si besoin, d’écouter votre corps.',
+    travail: 'Métiers du soin, de la santé ou de l’aide aux autres.',
+    ombre: 'Vous négligez votre corps au profit de tout le reste.',
+    conseil: 'Prenez soin de vous : votre santé passe avant le reste.',
+  },
+  {
+    n: 34, id: 'noisette', glyph: 'noisette', name: 'La Noisette', realm: 'terre', polarity: 1,
+    keywords: ['économies', 'prévoyance', 'réserves'],
+    image: 'une noisette dorée mise de côté au creux d’un arbre',
+    general: 'Les petites économies. La prévoyance paie : ce que vous mettez de côté vous protège.',
+    argent: 'Épargne, petites sommes qui s’accumulent, gestion prudente.',
+    ombre: 'Vous économisez jusqu’à vous priver de vivre.',
+    conseil: 'Mettez un peu de côté chaque jour : c’est votre sécurité.',
+  },
+  {
+    n: 35, id: 'serrure', glyph: 'serrure', name: 'La Serrure', realm: 'ciel', polarity: 0,
+    keywords: ['examen', 'vérification', 'bilan'],
+    image: 'une serrure ouvragée derrière laquelle filtre un rai de lumière',
+    general: 'Des examens, des vérifications, un bilan — souvent médical. On cherche à voir ce qui se passe à l’intérieur.',
+    ombre: 'Vous repoussez un examen par peur du résultat.',
+    conseil: 'Faites ce bilan : savoir vaut mieux qu’imaginer.',
+  },
+  {
+    n: 36, id: 'coeurfendu', glyph: 'coeurfendu', name: 'Le Cœur Fendu', realm: 'ciel', polarity: -2,
+    keywords: ['solitude', 'rupture', 'séparation'],
+    image: 'un cœur d’or fendu en deux moitiés qui s’éloignent',
+    general: 'La solitude ou la rupture. Un lien se brise ou vous vous sentez seul.',
+    amour: 'Rupture, séparation, période de solitude affective.',
+    travail: 'Isolement, fin d’une collaboration.',
+    ombre: 'Vous vous isolez avant même qu’on ne vous quitte.',
+    conseil: 'Ne restez pas seul avec votre peine : entourez-vous.',
+  },
+  {
+    n: 37, id: 'conque', glyph: 'conque', name: 'La Conque', realm: 'terre', polarity: 1,
+    keywords: ['mer', 'vacances', 'évasion'],
+    image: 'un coquillage nacré où l’on entend encore la mer',
+    general: 'La mer, les vacances, l’évasion. Un temps de détente et de dépaysement.',
+    amour: 'Rencontre ou moment heureux en vacances, au bord de l’eau.',
+    travail: 'Congés bien mérités, pause nécessaire.',
+    ombre: 'Vous rêvez d’évasion au lieu de changer ce qui vous pèse.',
+    conseil: 'Partez respirer : vous en avez besoin.',
+  },
+  {
+    n: 38, id: 'trefle', glyph: 'trefle', name: 'Le Trèfle', realm: 'terre', polarity: 2,
+    keywords: ['chance', 'veine', 'faveur'],
+    image: 'un trèfle à quatre feuilles qui brille dans l’herbe',
+    general: 'La chance ! Le sort vous est favorable et les événements tournent en votre faveur.',
+    amour: 'La chance sourit à votre cœur.',
+    travail: 'Un coup de chance professionnel, une opportunité heureuse.',
+    argent: 'Gain, bonne affaire, chance matérielle.',
+    ombre: 'Vous attendez la chance au lieu de la provoquer.',
+    conseil: 'Profitez de votre chance : elle est là maintenant.',
+  },
+  {
+    n: 39, id: 'ombregrise', glyph: 'nuage', name: 'L’Ombre Grise', realm: 'terre', polarity: -1,
+    keywords: ['fatigue', 'inquiétude', 'santé'],
+    image: 'un nuage gris qui pèse sur une petite maison',
+    general: 'Des inquiétudes pour la santé, la vôtre ou celle d’un proche, ou une grande fatigue. Rien qui ne se soigne : il faut simplement ne pas l’ignorer.',
+    ombre: 'Vous vous épuisez sans vous l’avouer.',
+    conseil: 'Reposez-vous et prenez au sérieux les signaux de votre corps.',
+  },
+  {
+    n: 40, id: 'registre', glyph: 'registre', name: 'Le Registre', realm: 'terre', polarity: 0,
+    keywords: ['examen', 'papiers', 'formalités'],
+    image: 'une pile de feuillets reliés de ruban, cachetés et tamponnés',
+    general: 'Des examens à passer ou des papiers à remplir. Une étape administrative ou scolaire est nécessaire.',
+    travail: 'Concours, examen, dossier, démarches administratives.',
+    argent: 'Paperasse financière, impôts, dossier de prêt.',
+    ombre: 'Vous repoussez la paperasse et elle vous bloque.',
+    conseil: 'Remplissez vos dossiers avec soin : tout se jouera là.',
+  },
+  {
+    n: 41, id: 'givre', glyph: 'givre', name: 'Le Givre', realm: 'ciel', polarity: 0,
+    season: { name: 'l’hiver', short: 'hiver' },
+    keywords: ['hiver', 'repos', 'moment'],
+    image: 'un cristal de givre parfait sur une vitre, sous la lune',
+    general: 'Carte de saison : elle date l’événement. Ce qui est en jeu se décidera en hiver, dans un délai de trois mois environ.',
+    ombre: 'Vous voulez agir pendant que tout dort : attendez l’hiver.',
+    conseil: 'Préparez-vous en silence : l’hiver portera la réponse.',
+  },
+  {
+    n: 42, id: 'croisee', glyph: 'fleches', name: 'La Croisée des Chemins', realm: 'terre', polarity: -1,
+    keywords: ['choix', 'doute', 'hésitation'],
+    image: 'des flèches indiquant des directions opposées à un carrefour',
+    general: 'Un choix à faire, du doute, de l’hésitation. Plusieurs chemins s’offrent à vous.',
+    amour: 'Hésitation entre deux personnes ou deux décisions.',
+    travail: 'Deux options professionnelles, choix d’orientation.',
+    ombre: 'À force d’hésiter, la vie choisit pour vous.',
+    conseil: 'Choisissez : un chemin imparfait vaut mieux que l’immobilité.',
+  },
+  {
+    n: 43, id: 'lyre', glyph: 'lyre', name: 'La Lyre', realm: 'ciel', polarity: 1,
+    keywords: ['art', 'talent', 'création'],
+    image: 'une lyre d’or dont les cordes vibrent toutes seules',
+    general: 'Un don pour les arts, un talent créatif. Votre sensibilité est une force.',
+    amour: 'Relation inspirante, romantisme, partage artistique.',
+    travail: 'Métier créatif favorisé, talent reconnu.',
+    ombre: 'Vous étouffez votre talent par peur du jugement.',
+    conseil: 'Créez : votre talent demande à s’exprimer.',
+  },
+  {
+    n: 44, id: 'fleau', glyph: 'justice', name: 'Le Fléau', realm: 'terre', polarity: -1,
+    keywords: ['justice', 'procès', 'litige'],
+    image: 'une balance aux plateaux d’or, tenue droite par un glaive',
+    general: 'Un procès, un litige, une affaire de justice. Il faudra défendre vos droits.',
+    travail: 'Litige avec un employeur, prud’hommes, conflit contractuel.',
+    argent: 'Contentieux financier, recouvrement, affaire juridique.',
+    ombre: 'Vous voulez avoir raison à tout prix.',
+    conseil: 'Rassemblez vos preuves et faites-vous bien conseiller.',
+    rev: {
+      polarity: -2,
+      general: 'Renversé, le fléau penche lourdement : un procès important, une affaire de justice sérieuse et longue.',
+      ombre: 'Vous sous-estimez la gravité de l’affaire.',
+      conseil: 'Entourez-vous d’un vrai professionnel du droit, sans attendre.',
+    },
   },
 
-  // ─────────────────────────── LA TERRE ───────────────────────────
+  // ─── Personnages (45 à 52) ───
+  ...[
+    [45, 'demoiselle', 'La Demoiselle', 'une jeune femme', 'brune', 'blonde', 'la jeunesse, la fraîcheur, la spontanéité'],
+    [46, 'jouvenceau', 'Le Jouvenceau', 'un jeune homme', 'brun', 'blond', 'l’élan, la fougue, l’audace'],
+    [47, 'dame', 'La Dame', 'une femme', 'brune', 'blonde', 'la maturité, la douceur, l’influence'],
+    [48, 'seigneur', 'Le Seigneur', 'un homme', 'brun', 'blond', 'la maturité, la force, l’engagement'],
+    [49, 'questionneuse', 'La Questionneuse', 'vous-même', null, null, 'vous, la personne qui consulte'],
+    [50, 'questionneur', 'Le Questionneur', 'vous-même', null, null, 'vous, la personne qui consulte'],
+    [51, 'aieule', 'L’Aïeule', 'une femme âgée', 'brune', 'blonde', 'la sagesse, l’expérience, la transmission'],
+    [52, 'aieul', 'L’Aïeul', 'un homme âgé', 'brun', 'blond', 'la sagesse, l’autorité, le conseil'],
+  ].map(([n, id, name, who, hairUp, hairRev, qualities]) => ({
+    n, id, name, glyph: id, realm: n % 2 ? 'ciel' : 'terre', polarity: 0,
+    person: { who, hairUp, hairRev, self: !hairUp },
+    keywords: ['personnage', ...qualities.split(', ').slice(0, 2)],
+    image: hairUp
+      ? 'une silhouette de lumière qui se détache sur le fond étoilé'
+      : 'votre propre silhouette, au centre d’un cercle d’or',
+    general: hairUp
+      ? `Cette carte représente ${who} de votre entourage. Elle apporte ${qualities}.`
+      : 'Cette carte vous représente. Vous êtes au cœur de la situation, et beaucoup dépend de vous.',
+    ombre: hairUp
+      ? `L’influence de cette personne vous détourne de ce que vous voulez vraiment.`
+      : 'Vous êtes votre propre frein : vos doutes pèsent plus que les obstacles extérieurs.',
+    conseil: hairUp
+      ? 'Observez le rôle de cette personne : elle compte plus que vous ne le pensez.'
+      : 'Reprenez la main : la réponse dépend de vous.',
+  })),
+
   {
-    n: 17,
-    id: 'graine',
-    name: 'La Graine',
-    realm: 'terre',
-    polarity: 1,
-    keywords: ['potentiel', 'projet', 'patience'],
-    image: 'une graine dorée qui s’ouvre dans la terre sombre et lance sa première pousse',
-    general:
-      'Tout est en germe. Le potentiel est là, intact ; il demande du temps et des soins pour devenir réalité.',
-    amour:
-      'Un sentiment naissant, encore fragile. Il faut l’arroser de gestes et de patience. Possible désir d’enfant ou de projet commun.',
-    travail:
-      'Un projet en gestation : formation, création, idée d’entreprise. Les fruits viendront, pas tout de suite.',
-    argent:
-      'Petit investissement prometteur, épargne qui commence. C’est en semant aujourd’hui que vous récolterez.',
-    ombre:
-      'Vous déterrez la graine chaque jour pour voir si elle pousse : l’impatience empêche la croissance.',
-    conseil: 'Plantez maintenant et faites confiance au temps.',
+    n: 53, id: 'coupebrisee', glyph: 'coupebrisee', name: 'La Coupe Brisée', realm: 'ciel', polarity: -2,
+    keywords: ['dispute', 'divorce', 'désunion'],
+    image: 'une coupe de cristal brisée, le vin répandu sur la nappe',
+    general: 'Une dispute, une désunion, parfois un divorce. Ce qu’on avait célébré se brise.',
+    amour: 'Querelle grave, séparation, divorce.',
+    travail: 'Rupture d’une association, brouille.',
+    ombre: 'Vous cassez avant d’être cassé.',
+    conseil: 'Avant de rompre, essayez de parler une dernière fois.',
   },
   {
-    n: 18,
-    id: 'source',
-    name: 'La Source',
-    realm: 'terre',
-    polarity: 2,
-    keywords: ['abondance', 'vitalité', 'pureté'],
-    image: 'une eau claire qui jaillit d’entre les rochers et ne tarit jamais',
-    general:
-      'Une énergie neuve vous traverse. Les ressources sont là, et elles se renouvellent : vous avez plus de forces que vous ne le pensez.',
-    amour:
-      'Amour sincère, généreux, sans calcul. Les sentiments coulent naturellement ; c’est une période fertile pour le couple.',
-    travail:
-      'Créativité abondante, idées fluides, motivation retrouvée. Vos projets sont nourris et avancent sans forcer.',
-    argent:
-      'Revenus réguliers, flux qui s’améliore, abondance qui revient. L’argent circule bien.',
-    ombre:
-      'Vous donnez sans compter et vous vous épuisez ; même une source a besoin d’être protégée.',
-    conseil: 'Ressourcez-vous à ce qui vous fait du bien : votre énergie est votre premier capital.',
+    n: 54, id: 'prairie', glyph: 'prairie', name: 'La Prairie', realm: 'terre', polarity: 2,
+    keywords: ['repos', 'sérénité', 'calme'],
+    image: 'une prairie fleurie sous un ciel tranquille, un arbre seul sur la colline',
+    general: 'Le repos, la sérénité, le calme. Une période paisible s’annonce.',
+    amour: 'Relation apaisée, douceur de vivre à deux.',
+    travail: 'Accalmie, rythme plus doux, stress qui retombe.',
+    ombre: 'Le calme vous ennuie et vous créez des tempêtes.',
+    conseil: 'Reposez-vous : vous l’avez mérité.',
   },
   {
-    n: 19,
-    id: 'chene',
-    name: 'Le Chêne',
-    realm: 'terre',
-    polarity: 1,
-    keywords: ['stabilité', 'protection', 'force tranquille'],
-    image: 'un chêne centenaire aux racines profondes, qui abrite sous ses branches',
-    general:
-      'Stabilité, solidité, protection. Une situation qui tient, ou une personne fiable sur qui vous pouvez compter.',
-    amour:
-      'Relation solide et durable, partenaire loyal et protecteur. Pas de passion folle, mais une profonde sécurité.',
-    travail:
-      'Poste stable, entreprise solide, soutien d’une personne d’expérience. Contrat durable favorisé.',
-    argent:
-      'Sécurité financière, patrimoine, placements sûrs. Ce que vous construisez maintenant tiendra.',
-    ombre:
-      'La rigidité : vous restez par peur du changement, même quand l’arbre ne donne plus d’ombre.',
-    conseil: 'Appuyez-vous sur ce qui est solide, et devenez vous-même ce point d’ancrage.',
+    n: 55, id: 'feuilledor', glyph: 'feuille', name: 'La Feuille d’Or', realm: 'terre', polarity: 0,
+    season: { name: 'l’automne', short: 'automne' },
+    keywords: ['automne', 'maturité', 'moment'],
+    image: 'une feuille d’érable dorée qui tombe lentement',
+    general: 'Carte de saison : elle date l’événement. Ce qui est en jeu se décidera à l’automne, dans un délai de trois mois environ.',
+    ombre: 'Vous vous accrochez à l’été : l’automne a déjà commencé.',
+    conseil: 'Préparez la récolte : l’automne apportera la réponse.',
   },
   {
-    n: 20,
-    id: 'rose',
-    name: 'La Rose',
-    realm: 'terre',
-    polarity: 2,
-    keywords: ['amour', 'séduction', 'tendresse'],
-    image: 'une rose épanouie, perlée de rosée, dont le parfum emplit l’air',
-    general:
-      'La carte du cœur par excellence. Douceur, beauté, harmonie : la situation est portée par des sentiments sincères.',
-    amour:
-      'Amour, séduction, déclaration. Les sentiments sont réciproques et s’épanouissent. Pour un célibataire, une très belle rencontre se prépare.',
-    travail:
-      'Bonne entente, charme, diplomatie. Vous obtenez beaucoup par la douceur. Favorable aux métiers de la beauté, de l’art et du lien.',
-    argent:
-      'Cadeau, plaisir, dépense liée au cœur ou à la beauté. Une aide affectueuse améliore les choses.',
-    ombre:
-      'Les épines : la peur d’être blessé vous fait garder vos distances, ou la séduction devient jeu.',
-    conseil: 'Ouvrez votre cœur : la tendresse que vous offrez vous reviendra.',
+    n: 56, id: 'sommet', glyph: 'zenith', name: 'Le Sommet', realm: 'terre', polarity: 2,
+    keywords: ['ascension', 'réussite', 'élévation'],
+    image: 'un sommet baigné de soleil, au bout d’un long sentier',
+    general: 'L’ascension sociale, la réussite professionnelle ou personnelle. Vous montez.',
+    amour: 'Une relation qui vous élève, un engagement qui vous fait grandir.',
+    travail: 'Promotion, réussite, reconnaissance sociale.',
+    argent: 'Amélioration nette du niveau de vie.',
+    ombre: 'Vous grimpez si vite que vous oubliez d’où vous venez.',
+    conseil: 'Continuez à monter : le sommet est en vue.',
   },
   {
-    n: 21,
-    id: 'pont',
-    name: 'Le Pont',
-    realm: 'terre',
-    polarity: 1,
-    keywords: ['passage', 'lien', 'négociation'],
-    image: 'un pont de pierre qui enjambe une rivière vive et relie deux villages',
-    general:
-      'Un passage s’ouvre entre deux étapes. Il s’agit de relier, de négocier, de trouver le terrain d’entente.',
-    amour:
-      'Rapprochement, dialogue, compromis. Deux personnes font chacune un pas vers l’autre. Une distance peut être franchie.',
-    travail:
-      'Négociation, transition professionnelle, rôle d’intermédiaire. Un accord est possible si chacun cède un peu.',
-    argent:
-      'Transaction, accord financier, prêt. Les démarches de transition (vente, achat, transfert) sont favorisées.',
-    ombre:
-      'Vous restez au milieu du pont, ni d’un côté ni de l’autre, et l’indécision vous coûte.',
-    conseil: 'Traversez : de l’autre côté, quelqu’un vous attend.',
+    n: 57, id: 'oeilnuit', glyph: 'oeilnuit', name: 'L’Œil de Nuit', realm: 'ciel', polarity: -2,
+    keywords: ['infidélité', 'trahison', 'duplicité'],
+    image: 'deux yeux fendus qui brillent dans l’obscurité',
+    general: 'L’infidélité, la trahison. Quelqu’un ne joue pas franc jeu.',
+    amour: 'Infidélité, tiers dans la relation, double jeu.',
+    travail: 'Trahison d’un collègue, déloyauté.',
+    ombre: 'La méfiance vous fait voir des traîtres partout.',
+    conseil: 'Ouvrez l’œil, mais n’accusez pas sans preuve.',
   },
   {
-    n: 22,
-    id: 'montagne',
-    name: 'La Montagne',
-    realm: 'terre',
-    polarity: -1,
-    keywords: ['obstacle', 'effort', 'ambition'],
-    image: 'un sommet enneigé, abrupt, dont le chemin se perd dans les nuages',
-    general:
-      'Un obstacle réel se dresse. Il n’est pas infranchissable, mais il demandera de l’effort, du temps et de la méthode.',
-    amour:
-      'Difficultés à surmonter : distance, différence, opposition de l’entourage. L’amour est possible, il demande du courage.',
-    travail:
-      'Charge lourde, objectif ambitieux, concurrence forte. La réussite viendra de la persévérance, pas de la chance.',
-    argent:
-      'Effort financier nécessaire, dette à gravir pas à pas. Plan rigoureux recommandé.',
-    ombre:
-      'Vous voyez la montagne entière au lieu du prochain pas, et l’ampleur vous décourage d’avance.',
-    conseil: 'Un pas après l’autre : on ne gravit jamais une montagne d’un seul bond.',
+    n: 58, id: 'crepuscule', glyph: 'crepuscule', name: 'Le Crépuscule', realm: 'ciel', polarity: -2,
+    keywords: ['fin', 'deuil', 'page tournée'],
+    image: 'un ciel pourpre où le jour se retire derrière les collines',
+    general: 'Une fin définitive. Quelque chose meurt pour de bon — le plus souvent une situation, une relation ou une époque. Il y a un deuil à faire avant de pouvoir renaître.',
+    amour: 'Fin définitive d’une histoire, deuil d’un amour.',
+    travail: 'Fin d’une activité, page qui se tourne sans retour.',
+    ombre: 'Vous refusez de faire le deuil de ce qui est terminé.',
+    conseil: 'Laissez partir ce qui s’achève : la nuit précède toujours l’aube.',
   },
   {
-    n: 23,
-    id: 'labyrinthe',
-    name: 'Le Labyrinthe',
-    realm: 'terre',
-    polarity: -1,
-    keywords: ['confusion', 'détour', 'choix'],
-    image: 'des haies hautes et sinueuses, et au centre, une lueur qu’on devine',
-    general:
-      'Vous tournez en rond. Trop d’options, trop de pensées : la confusion empêche de voir la sortie, pourtant bien réelle.',
-    amour:
-      'Sentiments ambivalents, hésitation entre deux personnes ou deux voies. On ne sait plus ce qu’on veut.',
-    travail:
-      'Désorganisation, consignes contradictoires, choix difficile. Simplifiez avant d’avancer.',
-    argent:
-      'Paperasse, comptes embrouillés, démarches compliquées. Faites appel à quelqu’un de clair.',
-    ombre:
-      'Vous compliquez ce qui est simple pour éviter de choisir.',
-    conseil: 'Posez la main sur un mur et suivez-le : choisissez une règle simple et tenez-la.',
+    n: 59, id: 'ailenoire', glyph: 'ailenoire', name: 'L’Aile Noire', realm: 'ciel', polarity: -2,
+    keywords: ['perte', 'vol', 'trahison'],
+    image: 'une aile sombre qui passe devant la lune et emporte quelque chose',
+    general: 'Une perte, un vol ou une trahison. Quelque chose ou quelqu’un vous est enlevé.',
+    amour: 'Trahison, perte de confiance, quelqu’un qui s’éloigne.',
+    travail: 'Idée volée, perte d’un avantage.',
+    argent: 'Perte d’argent, vol : protégez vos biens et vos comptes.',
+    ombre: 'Vous gardez tout de peur de perdre, et c’est ainsi que vous perdez.',
+    conseil: 'Mettez à l’abri ce qui compte pour vous.',
   },
   {
-    n: 24,
-    id: 'maison',
-    name: 'La Maison',
-    realm: 'terre',
-    polarity: 1,
-    keywords: ['foyer', 'famille', 'sécurité'],
-    image: 'une maison aux volets ouverts, une lumière chaude à la fenêtre',
-    general:
-      'Le foyer et la sécurité sont au cœur de la question. Un besoin de se poser, de construire un nid.',
-    amour:
-      'Vie de couple, emménagement, projet de famille. La relation s’installe dans le concret du quotidien.',
-    travail:
-      'Travail à domicile, entreprise familiale ou ambiance de travail chaleureuse. Stabilité retrouvée.',
-    argent:
-      'Immobilier : achat, location, travaux. Une affaire liée au logement est favorisée.',
-    ombre:
-      'Le confort vous retient : vous préférez la sécurité connue à la vie que vous désirez vraiment.',
-    conseil: 'Prenez soin de votre base : tout part de là.',
+    n: 60, id: 'olivier', glyph: 'olivier', name: 'L’Olivier', realm: 'terre', polarity: 2,
+    keywords: ['paix', 'apaisement', 'réconciliation'],
+    image: 'un rameau d’olivier porté par une brise douce',
+    general: 'La paix. Les tensions s’apaisent, la réconciliation est possible.',
+    amour: 'Paix retrouvée dans le couple, réconciliation.',
+    travail: 'Fin d’un conflit, climat apaisé.',
+    ombre: 'Vous achetez la paix au prix de vos besoins.',
+    conseil: 'Faites la paix : avec l’autre, et avec vous-même.',
   },
   {
-    n: 25,
-    id: 'cle',
-    name: 'La Clé',
-    realm: 'terre',
-    polarity: 2,
-    keywords: ['solution', 'ouverture', 'réponse'],
-    image: 'une clé d’or ouvragée posée sur une porte entrouverte',
-    general:
-      'La solution existe et elle est à portée de main. Une porte qui semblait fermée s’ouvre enfin.',
-    amour:
-      'Déblocage affectif : un aveu, une décision, une compréhension qui change tout. La relation trouve sa clé.',
-    travail:
-      'Solution trouvée, accord obtenu, embauche. Ce que vous tentez maintenant a toutes les chances de réussir.',
-    argent:
-      'Déblocage de fonds, prêt accordé, problème financier résolu.',
-    ombre:
-      'Vous avez la clé en main mais vous n’osez pas tourner la serrure.',
-    conseil: 'Osez ouvrir : la réponse est déjà entre vos mains.',
-  },
-  {
-    n: 26,
-    id: 'serpent',
-    name: 'Le Serpent',
-    realm: 'terre',
-    polarity: -2,
-    keywords: ['méfiance', 'jalousie', 'mue'],
-    image: 'un serpent lové dans l’herbe haute, qui abandonne derrière lui sa vieille peau',
-    general:
-      'Méfiance : une personne ou une situation n’est pas aussi bienveillante qu’elle le paraît. Mais le serpent est aussi la mue : une transformation profonde.',
-    amour:
-      'Jalousie, rivalité, manipulation possible. Quelqu’un s’immisce ou ne joue pas franc jeu. Protégez votre cœur.',
-    travail:
-      'Rivalité, rumeurs, coups bas. Ne vous confiez pas trop et gardez des traces écrites.',
-    argent:
-      'Risque d’escroquerie ou de mauvaise affaire. Lisez les petites lignes et refusez la précipitation.',
-    ombre:
-      'La rancune vous empoisonne : vous ruminez une blessure ancienne qui vous ronge plus que l’autre.',
-    conseil: 'Restez vigilant et changez de peau : laissez derrière vous ce qui vous nuit.',
-  },
-  {
-    n: 27,
-    id: 'moisson',
-    name: 'La Moisson',
-    realm: 'terre',
-    polarity: 2,
-    keywords: ['récompense', 'gains', 'abondance'],
-    image: 'des gerbes de blé doré sous un ciel d’été, prêtes à être engrangées',
-    general:
-      'Le temps de la récolte est venu. Vos efforts passés portent leurs fruits : vous recevez ce que vous avez semé.',
-    amour:
-      'Une relation récompense la patience. Stabilité heureuse, engagement, projets concrets à deux.',
-    travail:
-      'Prime, augmentation, résultat tangible. Le travail accompli est enfin reconnu et rémunéré.',
-    argent:
-      'Très bonne carte d’argent : gains, rentrées, profit. Une période d’abondance matérielle.',
-    ombre:
-      'Vous récoltez sans semer à nouveau, et l’abondance d’aujourd’hui prépare la disette de demain.',
-    conseil: 'Recevez sans culpabilité, et gardez une part pour les semailles suivantes.',
-  },
-  {
-    n: 28,
-    id: 'puits',
-    name: 'Le Puits',
-    realm: 'terre',
-    polarity: 0,
-    keywords: ['introspection', 'mémoire', 'profondeur'],
-    image: 'un vieux puits de pierre où l’on voit les étoiles se refléter au fond',
-    general:
-      'La réponse est en vous. C’est le temps de l’introspection : descendre en soi pour comprendre ce qui se joue vraiment.',
-    amour:
-      'Besoin de solitude ou de profondeur dans le lien. Un secret du passé peut ressurgir et éclairer la relation.',
-    travail:
-      'Réflexion, recherche, travail de fond. Avant d’agir, analysez — vous trouverez ce qui manquait.',
-    argent:
-      'Réserves cachées, ressources oubliées. Regardez ce que vous possédez déjà avant de chercher ailleurs.',
-    ombre:
-      'Vous vous enfermez dans vos pensées et la réflexion devient repli.',
-    conseil: 'Prenez un temps de silence : la réponse remonte quand l’eau est calme.',
-  },
-  {
-    n: 29,
-    id: 'feu',
-    name: 'Le Feu de Camp',
-    realm: 'terre',
-    polarity: 1,
-    keywords: ['passion', 'amitié', 'chaleur'],
-    image: 'un feu crépitant autour duquel des silhouettes partagent le pain et les histoires',
-    general:
-      'Chaleur humaine, enthousiasme, élan collectif. Ce qui vous anime est contagieux et rassemble autour de vous.',
-    amour:
-      'Passion, désir, complicité vivante. L’attirance est forte ; une amitié peut aussi se transformer en amour.',
-    travail:
-      'Motivation, esprit d’équipe, projet qui enthousiasme. Une énergie collective vous porte.',
-    argent:
-      'Dépenses de plaisir et de convivialité. Un projet partagé peut rapporter, mais surveillez le budget.',
-    ombre:
-      'Le feu de paille : un enthousiasme qui s’emballe puis retombe aussi vite.',
-    conseil: 'Entretenez la flamme avec régularité plutôt qu’avec de grands éclats.',
-  },
-  {
-    n: 30,
-    id: 'racines',
-    name: 'Les Racines',
-    realm: 'terre',
-    polarity: 0,
-    keywords: ['passé', 'héritage', 'famille'],
-    image: 'des racines noueuses qui plongent profondément et se mêlent à celles d’autres arbres',
-    general:
-      'Le passé éclaire le présent. Une histoire familiale, une habitude ancienne ou un héritage joue un rôle dans la situation.',
-    amour:
-      'Retour d’une personne du passé, ou schéma familial qui se répète dans le couple. Comprendre d’où l’on vient libère.',
-    travail:
-      'Retour vers un ancien métier, une ancienne entreprise ou un savoir-faire transmis. Vos bases sont votre force.',
-    argent:
-      'Héritage, affaire familiale, succession. Les questions d’argent touchent aussi à la loyauté familiale.',
-    ombre:
-      'Vous répétez un scénario hérité sans l’avoir choisi.',
-    conseil: 'Honorez vos racines, mais choisissez vous-même la direction de vos branches.',
-  },
-  {
-    n: 31,
-    id: 'pierre',
-    name: 'La Pierre Brute',
-    realm: 'terre',
-    polarity: -1,
-    keywords: ['épreuve', 'labeur', 'endurance'],
-    image: 'un bloc de pierre brute sur lequel un ciseau commence à dessiner une forme',
-    general:
-      'Le chemin est exigeant. Rien ne viendra sans travail, mais chaque effort façonne quelque chose de durable.',
-    amour:
-      'Une relation qui demande des efforts concrets, du temps, de la patience. Rien n’est facile, mais rien n’est perdu.',
-    travail:
-      'Labeur, charge importante, apprentissage difficile. Vos efforts actuels préparent une réussite solide.',
-    argent:
-      'Période de restriction : budget serré, efforts à fournir. La stabilité viendra de la rigueur.',
-    ombre:
-      'Vous croyez que tout doit être dur pour avoir de la valeur, et vous refusez la facilité quand elle se présente.',
-    conseil: 'Taillez patiemment : la forme est déjà dans la pierre.',
-  },
-  {
-    n: 32,
-    id: 'cristal',
-    name: 'Le Cristal',
-    realm: 'terre',
-    polarity: 1,
-    keywords: ['vérité', 'clarté', 'lucidité'],
-    image: 'un cristal de roche taillé qui décompose la lumière en mille éclats',
-    general:
-      'La vérité éclate. Les choses deviennent claires, les intentions se révèlent : vous voyez enfin la situation telle qu’elle est.',
-    amour:
-      'Sincérité, transparence, explication franche. Vous saurez bientôt ce que l’autre ressent vraiment.',
-    travail:
-      'Lucidité sur votre position, décision éclairée, contrat clair. Un malentendu professionnel est levé.',
-    argent:
-      'Comptes au clair, bilan lucide. Vous savez enfin où vous en êtes et pouvez décider en conscience.',
-    ombre:
-      'Une vérité que vous connaissez mais que vous préférez ne pas formuler.',
-    conseil: 'Dites les choses telles qu’elles sont, avec douceur mais sans détour.',
+    n: 61, id: 'plume', glyph: 'plume', name: 'La Plume', realm: 'ciel', polarity: 1,
+    keywords: ['écrit', 'courrier', 'contrat'],
+    image: 'une plume d’oie trempée dans l’encre d’or, au-dessus d’un parchemin',
+    general: 'L’écrit : une lettre, un message écrit, un contrat, un document important.',
+    amour: 'Une lettre, un message écrit qui compte.',
+    travail: 'Contrat, signature, écrit officiel.',
+    argent: 'Document financier, acte, signature.',
+    ombre: 'Vous signez sans lire, ou vous n’osez pas écrire ce que vous ressentez.',
+    conseil: 'Mettez-le par écrit : les mots écrits restent.',
   },
 ]
 
@@ -663,4 +611,28 @@ export const DECK_SIZE = ORACLE_DECK.length
 
 export function getCardByNumber(n) {
   return ORACLE_DECK.find((c) => c.n === n) || null
+}
+
+/** Une carte peut sortir renversée si elle a un sens inversé ou si c'est un personnage (sauf le consultant). */
+export function canReverse(card) {
+  return Boolean(card.rev || (card.person && !card.person.self))
+}
+
+/**
+ * Vue « orientée » d'une carte : applique le sens renversé et la couleur de cheveux des personnages.
+ */
+export function orientCard(card, reversed = false) {
+  const isRev = reversed && canReverse(card)
+  let view = { ...card, reversed: isRev }
+  if (isRev && card.rev) {
+    view = { ...view, amour: undefined, travail: undefined, argent: undefined, ...card.rev }
+  }
+  if (card.person && !card.person.self) {
+    const hair = isRev ? card.person.hairRev : card.person.hairUp
+    const who = `${card.person.who} ${hair}`
+    view.person = { ...card.person, who, hair }
+    view.general = view.general.replace(card.person.who, who)
+    view.image = view.image.replace(card.person.who, who)
+  }
+  return view
 }
