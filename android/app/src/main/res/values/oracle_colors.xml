@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bleu nuit de l'Oracle Terre & Ciel -->
+    <color name="oracleNight">#091324</color>
+</resources>

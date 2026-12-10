@@ -1,0 +1,19 @@
+{
+  "appId": "com.jc69prod.oracleselene",
+  "appName": "Séléné Oracle",
+  "webDir": "dist-app",
+  "android": {
+    "backgroundColor": "#091324"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "backgroundColor": "#091324",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "LocalNotifications": {
+      "iconColor": "#D9B061"
+    }
+  }
+}

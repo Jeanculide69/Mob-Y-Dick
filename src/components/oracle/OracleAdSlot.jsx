@@ -4,6 +4,7 @@ import {
   ORACLE_ADSENSE_ENABLED,
   ORACLE_AD_SLOTS,
 } from './oracleAdsConfig'
+import { isNativeApp } from './oraclePlatform'
 
 let adsenseScriptPromise = null
 
@@ -91,7 +92,8 @@ export default function OracleAdSlot({
     }
   }, [config])
 
-  if (!config) return null
+  // Dans l'appli Android, AdSense est interdit : seules les pubs AdMob natives s'affichent.
+  if (!config || isNativeApp()) return null
 
   return (
     <aside

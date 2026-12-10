@@ -18,6 +18,8 @@
  *   create-intent { draw, promoCode? }          → PaymentIntent (prix calculé serveur)
  *   unlock-paid   { paymentIntentId, question } → vérifie le paiement → lecture
  *   unlock-free   { draw, question, promoCode } → code 100 % → lecture
+ *   ad-start      {}                            → jeton pour une pub récompensée (appli)
+ *   unlock-ad     { nonce, draw, question }     → pub confirmée par AdMob (SSV) → lecture
  *
  * ─── Secrets requis (déjà présents pour stripe-donation) ───
  *   STRIPE_SECRET_KEY
@@ -276,6 +278,53 @@ serve(async (req: Request) => {
       amount_cents: 0,
       promo_code: promo.code,
     })
+    if (insErr) console.error('[oracle] unlock log failed:', insErr.message)
+
+    const reading = await writeReading(draw, cleanQuestion(body.question))
+    return json(200, { ok: true, reading, draw })
+  }
+
+  // ── 5. AD-START : jeton pour une pub récompensée AdMob (appli Android) ──
+  if (action === 'ad-start') {
+    const bytes = crypto.getRandomValues(new Uint8Array(16))
+    const nonce = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+    const { error } = await supabase.from('oracle_ad_tokens').insert({ nonce })
+    if (error) return json(500, { error: 'token_failed', detail: error.message })
+    return json(200, { nonce })
+  }
+
+  // ── 6. UNLOCK-AD : la pub a été vue (confirmé par AdMob via oracle-admob-ssv) ──
+  if (action === 'unlock-ad') {
+    const nonce = typeof body.nonce === 'string' ? body.nonce.toLowerCase() : ''
+    if (!/^[a-f0-9]{32,64}$/.test(nonce)) return json(400, { error: 'invalid_nonce' })
+    const draw = sanitizeDraw(body.draw)
+    if (!draw) return json(400, { error: 'invalid_draw' })
+
+    const { data: token } = await supabase
+      .from('oracle_ad_tokens')
+      .select('nonce, created_at, rewarded_at, used_at')
+      .eq('nonce', nonce)
+      .maybeSingle()
+    if (!token) return json(400, { error: 'invalid_nonce' })
+    if (!token.rewarded_at) {
+      // AdMob n'a pas (encore) confirmé : l'appli réessaie quelques secondes plus tard.
+      return json(202, { pending: true, message: 'La confirmation de la pub n’est pas encore arrivée.' })
+    }
+    if (Date.now() - new Date(token.created_at).getTime() > 3600 * 1000) {
+      return json(400, { error: 'expired', message: 'Ce déblocage a expiré : regardez une nouvelle pub.' })
+    }
+    // Consommation atomique : un jeton = une lecture
+    const { data: used } = await supabase
+      .from('oracle_ad_tokens')
+      .update({ used_at: new Date().toISOString() })
+      .eq('nonce', nonce)
+      .is('used_at', null)
+      .select('nonce')
+    if (!used || used.length === 0) {
+      return json(400, { error: 'already_used', message: 'Cette pub a déjà servi à une lecture.' })
+    }
+
+    const { error: insErr } = await supabase.from('oracle_unlocks').insert({ kind: 'ad', amount_cents: 0 })
     if (insErr) console.error('[oracle] unlock log failed:', insErr.message)
 
     const reading = await writeReading(draw, cleanQuestion(body.question))

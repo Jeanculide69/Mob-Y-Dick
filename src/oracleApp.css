@@ -1,0 +1,33 @@
+/* Ajustements propres à l'appli Android de l'oracle */
+
+/* Zones sûres (encoche, barre de navigation gestuelle) */
+body.oc-app .tc-root {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Place pour la bannière AdMob en bas de l'accueil */
+body.oc-app .oc-native {
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+}
+
+/* Pas d'emplacements AdSense dans l'appli (AdMob uniquement) */
+body.oc-app .tc-mobile-sticky-ad,
+body.oc-app .tc-top-ad-wrap,
+body.oc-app .tc-bottom-ad-wrap,
+body.oc-app .tc-inline-ad-wrap,
+body.oc-app .tc-dual-ads,
+body.oc-app .tc-side-col {
+  display: none !important;
+}
+
+body.oc-app .tc-root {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+/* Pas de sélection de texte accidentelle au toucher des cartes */
+body.oc-app .oc-fan-card,
+body.oc-app .od-card,
+body.oc-app .oh-tile {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}

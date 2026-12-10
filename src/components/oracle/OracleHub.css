@@ -152,6 +152,176 @@ a.oh-tile:hover .oh-fan-card {
   text-align: center;
 }
 
+/* ─── Carte du jour ─── */
+.od-main {
+  max-width: 640px;
+}
+
+.od-card {
+  width: min(62vw, 250px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  margin: 4px auto 22px;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.55));
+}
+
+.od-card .oc-flip {
+  width: 100%;
+}
+
+.od-message {
+  width: 100%;
+  text-align: center;
+}
+
+.od-name {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  color: var(--tc-gold-light) !important;
+}
+
+.od-keywords {
+  margin: 0 0 14px;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tc-gold);
+}
+
+.od-message .oc-meta {
+  text-align: left;
+  margin-top: 14px;
+}
+
+.od-reminder,
+.od-next {
+  display: flex;
+  justify-content: center;
+  margin: 18px 0 6px;
+}
+
+.od-next .tc-cta-btn {
+  text-decoration: none;
+}
+
+.oc-ghost-btn.is-on {
+  border-color: rgba(150, 220, 160, 0.7);
+  color: #cfe9c0;
+}
+
+/* ─── Journal ─── */
+.oj-main {
+  max-width: 760px;
+}
+
+.oj-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.oj-entry {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.oj-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 16px 18px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.oj-date {
+  grid-column: 1 / -1;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tc-gold);
+}
+
+.oj-question {
+  font-family: var(--tc-font-serif);
+  font-style: italic;
+  font-size: 1.12rem;
+  color: rgba(248, 239, 225, 0.92);
+}
+
+.oj-body {
+  padding: 0 18px 18px;
+}
+
+.oj-remove,
+.oj-clear {
+  display: block;
+  margin: 14px auto 0;
+}
+
+/* ─── Confidentialité ─── */
+.op-main {
+  max-width: 760px;
+}
+
+.op-text h1 {
+  font-size: 1.6rem;
+  color: var(--tc-gold-light) !important;
+  margin: 0 0 6px;
+}
+
+.op-text h2 {
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tc-gold) !important;
+  margin: 22px 0 8px;
+}
+
+.op-text p {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: rgba(248, 239, 225, 0.88);
+  margin: 0 0 10px;
+}
+
+.op-text a {
+  color: var(--tc-gold-light);
+}
+
+.oh-legal {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: rgba(244, 230, 209, 0.55);
+}
+
+/* ─── Liens secondaires de l'accueil ─── */
+.oh-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.oh-links a {
+  text-decoration: none;
+}
+
 @media (max-width: 900px) {
   .oh-tiles {
     grid-template-columns: 1fr;

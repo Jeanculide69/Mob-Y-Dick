@@ -1,0 +1,98 @@
+# L'Oracle de Séléné — Application Android
+
+Appli Capacitor construite à partir des pages `/oracle` du site (même code, même serveur Supabase).
+
+- **Identifiant** : `com.jc69prod.oracleselene`
+- **Nom affiché** : Séléné Oracle
+- **Contact** : jc69prod@gmail.com
+- **Confidentialité** : https://mob-y-dick.vercel.app/oracle/confidentialite
+
+## Construire
+
+```powershell
+# Java 21 obligatoire (Capacitor 9)
+$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot"
+npm run app:apk      # APK de test  → android/app/build/outputs/apk/debug/app-debug.apk
+npm run app:bundle   # AAB Google Play → android/app/build/outputs/bundle/release/app-release.aab
+```
+
+Pour chaque nouvelle version publiée : augmenter `versionCode` (et `versionName`) dans `android/app/build.gradle`.
+
+## Clé de signature (à sauvegarder !)
+
+- Fichier : `android/oracle-selene-upload.jks` (+ mots de passe dans `android/keystore.properties`)
+- **Jamais dans git** (exclus par `.gitignore`). Copier ces 2 fichiers dans un endroit sûr (clé USB, coffre-fort de mots de passe).
+- C'est une *clé d'importation* : avec la signature d'applications Google Play, Google garde la vraie clé.
+  En cas de perte, la clé d'importation peut être réinitialisée via le support Play Console.
+
+## Brancher les vrais identifiants AdMob
+
+Tant que rien n'est renseigné, l'appli utilise les **pubs de test officielles de Google**.
+
+1. AdMob → Applications → Ajouter une application → Android, « non publiée » → nom « Séléné Oracle ».
+2. Créer un bloc **Avec récompense** « Lecture Séléné » (récompense : 1 « Lecture »)
+   - Paramètres avancés → **Vérification côté serveur** → URL de rappel :
+     `https://jmklarbngqkwakogmsec.supabase.co/functions/v1/oracle-admob-ssv`
+3. Créer un bloc **Bannière** « Accueil ».
+4. Renseigner les identifiants :
+   - `android/gradle.properties` → `ADMOB_APP_ID=ca-app-pub-XXXXXXXX~YYYYYYYY`
+   - `.env.local` → `VITE_ADMOB_REWARDED_ID=ca-app-pub-XXXXXXXX/ZZZZZZZZ`
+     et `VITE_ADMOB_BANNER_ID=ca-app-pub-XXXXXXXX/WWWWWWWW`
+5. AdMob → Confidentialité et messages → créer le message **RGPD** (formulaire de consentement) pour l'appli.
+6. Reconstruire : `npm run app:bundle`.
+
+⚠️ Ne jamais cliquer sur ses propres pubs réelles : tester avec un appareil déclaré « appareil de test » dans AdMob.
+
+## Fiche Google Play (à coller)
+
+**Titre** (30 car. max) : `Séléné – Oracle & Tarot`
+
+**Description courte** (80 car. max) :
+`Tirez vos cartes : carte du jour, croix des 5 tas et lecture qui répond vraiment.`
+
+**Description complète** :
+
+> Bienvenue sous la Lune. ☾
+>
+> L'Oracle de Séléné est un jeu de 61 cartes original, illustré à l'or fin, entre Ciel et Terre. Posez votre question — ou gardez-la secrète — choisissez vos cartes, et laissez Séléné vous répondre.
+>
+> ✦ LA CARTE DU JOUR — gratuite
+> Chaque jour, une carte rien que pour vous et son message. Activez le rappel de 9 h pour ne jamais la manquer.
+>
+> ✦ LA CROIX DES 5 TAS
+> Choisissez vous-même quinze cartes, rangées en cinq tas : Amour, Famille, Projets & travail, Argent… et Vous, au centre. Les tendances de chaque tas s'affichent tout de suite. Regardez une courte vidéo et recevez la lecture complète de Séléné : la réponse à votre question, chaque tas carte par carte, le moment où cela arrivera et son conseil.
+>
+> ✦ OUI OU MÉDITE — gratuit
+> Une question fermée, une carte, une réponse immédiate.
+>
+> ✦ MON JOURNAL
+> Retrouvez toutes vos lectures et voyez ce que la vie en a fait. Votre journal reste sur votre téléphone.
+>
+> ✦ UNE AMBIANCE
+> Cartes animées, ciel étoilé, phase réelle de la Lune et musique d'ambiance douce (désactivable).
+>
+> Sans compte, sans inscription : nous ne conservons ni vos questions ni vos tirages.
+>
+> L'Oracle de Séléné est un divertissement. Les tirages ne remplacent pas l'avis d'un professionnel.
+
+**Catégorie** : Divertissement (ou Style de vie) · **Contient des annonces** : Oui · **Achats intégrés** : Non (pour l'instant)
+
+**Public cible** : 18 ans et plus (pas destinée aux enfants).
+
+**Questionnaire de classification** : pas de violence, pas de contenu sexuel, pas de langage grossier, pas de jeux d'argent ; contenu généré par IA (lecture) → répondre « Oui, l'appli génère du contenu » si la question est posée, avec modération par règles (pas de prédiction de mort, maladie…).
+
+**Sécurité des données** (à déclarer) :
+- Données collectées : **Identifiant de l'appareil / publicitaire** (par le SDK Google Mobile Ads) → finalité Publicité, partagé avec Google.
+- **Messages ou autre contenu généré par l'utilisateur** : la question est transmise pour rédiger la lecture, **non conservée** (traitement éphémère) → déclarer « collectée », « traitée de façon éphémère », finalité Fonctionnalités de l'appli.
+- Données chiffrées en transit : Oui. Possibilité de demander la suppression : rien n'est conservé (lien vers la politique).
+- Pas de compte, pas de localisation, pas de contacts, pas de données financières dans l'appli.
+
+**Visuels** :
+- Icône 512×512 : `app/resources/play-icon-512.png`
+- Image de présentation 1024×500 : à générer
+- Captures d'écran téléphone (2 à 8) : depuis l'émulateur (accueil, carte du jour, croix des tas, lecture)
+
+## Prochaines étapes possibles
+
+- **Achat intégré « Lecture sans pub »** via Google Play Billing (Stripe interdit dans l'appli pour du contenu numérique ; commission Google 15 %). Nécessite un produit dans la Play Console et une vérification serveur des achats.
+- iPhone (Capacitor iOS) : nécessite un Mac et un compte Apple Developer (99 $/an).

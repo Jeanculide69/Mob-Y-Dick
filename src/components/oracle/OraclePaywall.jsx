@@ -5,11 +5,14 @@
 import { useMemo, useState } from 'react'
 import { loadStripe } from '@stripe/stripe-js'
 import { CardElement, Elements, useElements, useStripe } from '@stripe/react-stripe-js'
+import OracleAppUnlock from './OracleAppUnlock'
 import OracleContact from './OracleContact'
+import { isNativeApp } from './oraclePlatform'
 import { callOracle, clearPendingPayment, savePendingPayment } from './oracleClient'
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || ''
-const stripePromise = PUBLISHABLE_KEY ? loadStripe(PUBLISHABLE_KEY) : null
+// Pas de Stripe dans l'appli Android (règles Google Play) : on ne le charge que sur le web.
+const stripePromise = PUBLISHABLE_KEY && !isNativeApp() ? loadStripe(PUBLISHABLE_KEY) : null
 const BASE_PRICE = 99
 
 const euros = (cents) => (cents / 100).toFixed(2).replace('.', ',') + ' €'
@@ -199,6 +202,7 @@ export default function OraclePaywall(props) {
     }),
     []
   )
+  if (isNativeApp()) return <OracleAppUnlock {...props} />
   return (
     <Elements stripe={stripePromise} options={options}>
       <PaywallInner {...props} />

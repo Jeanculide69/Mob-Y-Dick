@@ -6,6 +6,9 @@ import App from './App.jsx'
 const OracleHubPage = lazy(() => import('./components/oracle/OracleHubPage.jsx'))
 const TerreEtCielPage = lazy(() => import('./components/oracle/TerreEtCielPage.jsx'))
 const OracleCroixPage = lazy(() => import('./components/oracle/OracleCroixPage.jsx'))
+const OracleDailyPage = lazy(() => import('./components/oracle/OracleDailyPage.jsx'))
+const OracleJournalPage = lazy(() => import('./components/oracle/OracleJournalPage.jsx'))
+const OraclePrivacyPage = lazy(() => import('./components/oracle/OraclePrivacyPage.jsx'))
 
 const oracleFallback = <div style={{ minHeight: '100vh', background: '#091324' }} />
 
@@ -16,6 +19,9 @@ export default function RootRouter() {
       <Route path="/oracle" element={<Suspense fallback={oracleFallback}><OracleHubPage /></Suspense>} />
       <Route path="/oracle/oui-medite" element={<Suspense fallback={oracleFallback}><TerreEtCielPage /></Suspense>} />
       <Route path="/oracle/croix" element={<Suspense fallback={oracleFallback}><OracleCroixPage /></Suspense>} />
+      <Route path="/oracle/jour" element={<Suspense fallback={oracleFallback}><OracleDailyPage /></Suspense>} />
+      <Route path="/oracle/journal" element={<Suspense fallback={oracleFallback}><OracleJournalPage /></Suspense>} />
+      <Route path="/oracle/confidentialite" element={<Suspense fallback={oracleFallback}><OraclePrivacyPage /></Suspense>} />
 
       {/* Anciennes adresses → redirection */}
       <Route path="/terre-et-ciel" element={<Navigate to="/oracle/oui-medite" replace />} />

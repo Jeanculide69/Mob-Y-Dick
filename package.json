@@ -7,9 +7,20 @@
     "dev": "vite",
     "build": "vite build --mode production",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:app": "vite build --config vite.app.config.js --mode production",
+    "app:sync": "npm run build:app && npx cap sync android",
+    "app:apk": "npm run app:sync && cd android && gradlew.bat assembleDebug",
+    "app:bundle": "npm run app:sync && cd android && gradlew.bat bundleRelease"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^9.0.0",
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
     "@sentry/react": "^10.53.1",
     "@stripe/react-stripe-js": "^6.4.0",
     "@stripe/stripe-js": "^9.6.0",
@@ -25,6 +36,8 @@
     "react-router-dom": "^7.15.1"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.1",
     "@eslint/js": "^10.0.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",

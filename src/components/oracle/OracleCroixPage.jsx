@@ -4,6 +4,8 @@ import CelestialCanvas from './CelestialCanvas'
 import OracleAdSlot from './OracleAdSlot'
 import OracleContact from './OracleContact'
 import OraclePaywall from './OraclePaywall'
+import { addToJournal } from './oraclePlatform'
+import { useOracleHead } from './useOracleHead'
 import { OracleCardBack, OracleCardFace } from './OracleCardArt'
 import {
   CARDS_PER_PILE,
@@ -31,30 +33,6 @@ import './TerreEtCiel.css'
 import './OracleCroix.css'
 
 const FLIP_STEP_MS = 260
-
-function useOracleHead(title) {
-  useEffect(() => {
-    const prevTitle = document.title
-    document.title = title
-    const fontId = 'tc-oracle-fonts'
-    if (!document.getElementById(fontId)) {
-      const link = document.createElement('link')
-      link.id = fontId
-      link.rel = 'stylesheet'
-      link.href =
-        'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap'
-      document.head.appendChild(link)
-    }
-    const robots = document.createElement('meta')
-    robots.name = 'robots'
-    robots.content = 'noindex, nofollow, noarchive'
-    document.head.appendChild(robots)
-    return () => {
-      document.title = prevTitle
-      robots.remove()
-    }
-  }, [title])
-}
 
 /** Petite carte d'un tas (dos ou face, éventuellement à l'envers). */
 function PileCard({ pick, up, delay, flipDelay }) {
@@ -145,6 +123,8 @@ export default function OracleCroixPage() {
   const handleUnlocked = (r) => {
     setReading(r)
     setPhase('reading')
+    // Journal personnel : gardé uniquement sur cet appareil
+    addToJournal(r)
     if (soundEnabled) {
       if (r.answer?.tone === 'non') playMediteReveal()
       else playOuiReveal()
@@ -484,8 +464,13 @@ export default function OracleCroixPage() {
                 <button type="button" className="oc-ghost-btn" onClick={handleCopy}>
                   {copied ? 'Lecture copiée ✓' : 'Copier ma lecture'}
                 </button>
+                <Link to="/oracle/journal" className="oc-ghost-btn">
+                  ☾ Mon journal
+                </Link>
               </div>
-              <p className="oc-pay-note">Gardez-la précieusement : rien n’est sauvegardé, la lecture disparaît si vous quittez la page.</p>
+              <p className="oc-pay-note">
+                Votre lecture est rangée dans votre journal, sur cet appareil uniquement : nous n’en gardons aucune copie.
+              </p>
             </article>
           )}
 

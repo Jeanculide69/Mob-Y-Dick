@@ -14,3 +14,9 @@ supabase/.temp/
 
 .vercel
 .env*
+
+# Appli Android de l'oracle (Capacitor)
+dist-app
+android/keystore.properties
+android/*.jks
+android/*.keystore
