@@ -6,12 +6,17 @@
 import { callOracle } from './oracleClient'
 import { isNativeApp } from './oraclePlatform'
 
-// Identifiants AdMob. Tant que les vrais ne sont pas renseignés (variables
-// VITE_ADMOB_*), on utilise les blocs de TEST officiels de Google.
+// Identifiants AdMob de l'appli « Les Cartes de Marc » (compte AdMob JC69Prod).
+// Ils ne sont pas secrets : ils sont lisibles dans toute appli publiée.
+// Pour forcer les blocs de TEST de Google : VITE_ADMOB_TEST=1 npm run build:app
+// (les émulateurs reçoivent de toute façon des annonces de test).
+const REAL_REWARDED = 'ca-app-pub-6244816354585064/2968453738'
+const REAL_BANNER = 'ca-app-pub-6244816354585064/7238871231'
 const TEST_REWARDED = 'ca-app-pub-3940256099942544/5224354917'
 const TEST_BANNER = 'ca-app-pub-3940256099942544/6300978111'
-export const ADMOB_REWARDED_ID = import.meta.env.VITE_ADMOB_REWARDED_ID || TEST_REWARDED
-export const ADMOB_BANNER_ID = import.meta.env.VITE_ADMOB_BANNER_ID || TEST_BANNER
+const FORCE_TEST = import.meta.env.VITE_ADMOB_TEST === '1'
+export const ADMOB_REWARDED_ID = FORCE_TEST ? TEST_REWARDED : REAL_REWARDED
+export const ADMOB_BANNER_ID = FORCE_TEST ? TEST_BANNER : REAL_BANNER
 const ADS_TESTING = ADMOB_REWARDED_ID === TEST_REWARDED
 
 let admobReady = null

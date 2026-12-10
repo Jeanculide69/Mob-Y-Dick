@@ -25,23 +25,22 @@ Pour chaque nouvelle version publiée : augmenter `versionCode` (et `versionName
 - C'est une *clé d'importation* : avec la signature d'applications Google Play, Google garde la vraie clé.
   En cas de perte, la clé d'importation peut être réinitialisée via le support Play Console.
 
-## Brancher les vrais identifiants AdMob
+## AdMob (fait le 10/12/2026)
 
-Tant que rien n'est renseigné, l'appli utilise les **pubs de test officielles de Google**.
+- Appli AdMob « Les Cartes de Marc » : `ca-app-pub-6244816354585064~5267314019` (dans `android/gradle.properties`)
+- Bloc **Avec récompense** « Lecture de Marc (video) » : `ca-app-pub-6244816354585064/2968453738`
+  - récompense : 1 « Lecture »
+  - vérification côté serveur : `https://jmklarbngqkwakogmsec.supabase.co/functions/v1/oracle-admob-ssv` (validée par Google)
+- Bloc **Bannière** « Accueil (banniere) » : `ca-app-pub-6244816354585064/7238871231`
+- Formulaire de consentement RGPD : le message déjà configuré sur le compte AdMob s'applique aussi à cette appli.
+- Testé le 10/12/2026 sur émulateur : vidéo → confirmation Google (SSV) → lecture débloquée.
 
-1. AdMob → Applications → Ajouter une application → Android, « non publiée » → nom « Les Cartes de Marc ».
-2. Créer un bloc **Avec récompense** « Lecture Marc » (récompense : 1 « Lecture »)
-   - Paramètres avancés → **Vérification côté serveur** → URL de rappel :
-     `https://jmklarbngqkwakogmsec.supabase.co/functions/v1/oracle-admob-ssv`
-3. Créer un bloc **Bannière** « Accueil ».
-4. Renseigner les identifiants :
-   - `android/gradle.properties` → `ADMOB_APP_ID=ca-app-pub-XXXXXXXX~YYYYYYYY`
-   - `.env.local` → `VITE_ADMOB_REWARDED_ID=ca-app-pub-XXXXXXXX/ZZZZZZZZ`
-     et `VITE_ADMOB_BANNER_ID=ca-app-pub-XXXXXXXX/WWWWWWWW`
-5. AdMob → Confidentialité et messages → créer le message **RGPD** (formulaire de consentement) pour l'appli.
-6. Reconstruire : `npm run app:bundle`.
+Les identifiants sont dans `src/components/oracle/oracleNative.js`. Pour forcer les pubs de test :
+`$env:VITE_ADMOB_TEST="1"; npm run app:apk`
 
-⚠️ Ne jamais cliquer sur ses propres pubs réelles : tester avec un appareil déclaré « appareil de test » dans AdMob.
+⚠️ Ne jamais cliquer sur ses propres pubs réelles depuis son téléphone (risque de suspension du compte AdMob).
+Pour tester sur ton téléphone : AdMob → Paramètres → Appareils de test → ajouter ton téléphone.
+Après publication sur Google Play : AdMob → Applications → Les Cartes de Marc → Ajouter une plate-forme de téléchargement (relier la fiche Play) pour l'examen de l'appli.
 
 ## Fiche Google Play (à coller)
 
