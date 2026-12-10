@@ -1,11 +1,11 @@
 /**
  * oracle-reading — Supabase Edge Function
  *
- * Débloque la lecture complète de Séléné (Oracle Terre & Ciel)
+ * Débloque la lecture complète de Marc (Oracle Terre & Ciel)
  * (page cachée /terre-et-ciel/oracle) : 0,99 € via Stripe, ou code promo.
  *
  * La lecture est GÉNÉRÉE ICI, côté serveur, par le moteur maison
- * (Gemini via _shared/oracle/geminiReading.js, secours : _shared/oracle/seleneEngine.js) :
+ * (Gemini via _shared/oracle/geminiReading.js, secours : _shared/oracle/marcEngine.js) :
  * impossible de l'obtenir sans payer.
  *
  * Promesse au visiteur : « 100 % anonyme, rien n'est sauvegardé ».
@@ -31,7 +31,7 @@
 // @ts-nocheck — environnement Deno Edge Function
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
-import { readSelene } from '../_shared/oracle/seleneEngine.js'
+import { readMarc } from '../_shared/oracle/marcEngine.js'
 import { geminiReading } from '../_shared/oracle/geminiReading.js'
 import { PILE_KEYS, sanitizeDraw } from '../_shared/oracle/oracleDraw.js'
 
@@ -47,7 +47,7 @@ const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY') || ''
  * toujours sa lecture.
  */
 async function writeReading(draw, question: string) {
-  const local = readSelene({ draw, question })
+  const local = readMarc({ draw, question })
   try {
     const ai = await geminiReading({ draw, question, irma: local, apiKey: GEMINI_API_KEY })
     if (ai.ok) return ai.reading
@@ -207,7 +207,7 @@ serve(async (req: Request) => {
         amount,
         currency: 'eur',
         automatic_payment_methods: { enabled: true },
-        description: 'Lecture Oracle Terre & Ciel — Séléné (divertissement)',
+        description: 'Lecture Oracle Terre & Ciel — Marc (divertissement)',
         statement_descriptor_suffix: 'ORACLE',
         metadata: {
           kind: 'oracle',

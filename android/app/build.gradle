@@ -13,10 +13,10 @@ def keystorePropsFile = rootProject.file('keystore.properties')
 if (keystorePropsFile.exists()) keystorePropsFile.withInputStream { keystoreProps.load(it) }
 
 android {
-    namespace = "com.jc69prod.oracleselene"
+    namespace = "com.jc69prod.cartesdemarc"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.jc69prod.oracleselene"
+        applicationId "com.jc69prod.cartesdemarc"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

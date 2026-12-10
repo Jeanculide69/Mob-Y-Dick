@@ -21,7 +21,7 @@ function fmt(ts) {
 }
 
 export default function OracleJournalPage() {
-  useOracleHead('Mon journal — L’Oracle de Séléné')
+  useOracleHead('Mon journal — Les Cartes de Marc')
   const { soundEnabled, ambientPlaying, toggleSound } = useOracleSound()
   const [entries, setEntries] = useState(() => readJournal())
   const [open, setOpen] = useState(null)
@@ -62,14 +62,14 @@ export default function OracleJournalPage() {
           <p className="tc-subtitle">
             {entries.length
               ? 'Relisez vos lectures et voyez ce que la vie en a fait.'
-              : 'Vos lectures de Séléné s’afficheront ici.'}
+              : 'Vos lectures de Marc s’afficheront ici.'}
           </p>
         </section>
 
         {entries.length === 0 && (
           <div className="od-next">
             <Link to="/oracle/croix" className="tc-cta-btn">
-              ✦ Consulter Séléné
+              ✦ Consulter Marc
             </Link>
           </div>
         )}
@@ -111,7 +111,7 @@ export default function OracleJournalPage() {
                       </section>
                     ))}
                     <div className="oc-meta">
-                      <h4>✦ Le conseil de Séléné</h4>
+                      <h4>✦ Le conseil de Marc</h4>
                       <p>{r.advice}</p>
                     </div>
                     <button type="button" className="oc-link-btn oj-remove" onClick={() => remove(e.id)}>

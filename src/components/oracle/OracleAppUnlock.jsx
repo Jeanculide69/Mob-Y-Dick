@@ -64,17 +64,17 @@ export default function OracleAppUnlock({ draw, question, onUnlocked }) {
       <div className="oc-paywall-head">
         <span className="oc-paywall-crystal" aria-hidden="true">🔮</span>
         <div>
-          <h3>Séléné a vu bien plus que cela…</h3>
+          <h3>Marc a vu bien plus que cela…</h3>
           <p>
             Regardez une courte vidéo et recevez la lecture complète : la réponse à votre question, chaque tas
-            carte par carte, le moment où cela arrivera et le conseil de Séléné.
+            carte par carte, le moment où cela arrivera et le conseil de Marc.
           </p>
         </div>
       </div>
 
       {pendingNonce ? (
         <button type="button" className="tc-cta-btn oc-pay-btn" onClick={retry} disabled={busy}>
-          {busy ? 'Séléné se concentre…' : '✦ Recevoir ma lecture'}
+          {busy ? 'Marc se concentre…' : '✦ Recevoir ma lecture'}
         </button>
       ) : (
         <button type="button" className="tc-cta-btn oc-pay-btn" onClick={watchAd} disabled={busy}>

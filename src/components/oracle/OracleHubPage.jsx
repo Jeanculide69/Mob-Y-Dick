@@ -22,7 +22,7 @@ function tiles(native) {
       to: '/oracle/jour',
       kicker: 'Gratuit · chaque jour',
       title: 'La Carte du Jour',
-      text: 'Chaque jour, une carte rien que pour vous et le message de Séléné pour la journée.',
+      text: 'Chaque jour, une carte rien que pour vous et le message de Marc pour la journée.',
       cta: 'Retourner ma carte',
       art: 'jour',
     },
@@ -30,10 +30,10 @@ function tiles(native) {
       to: '/oracle/croix',
       kicker: native ? '15 cartes · Lecture offerte contre une courte vidéo' : '15 cartes · Lecture complète 0,99 €',
       title: 'La Croix des 5 Tas',
-      text: 'Amour, Famille, Projets, Argent et Vous : vous choisissez quinze cartes, et Séléné répond vraiment à votre question.',
-      cta: 'Consulter Séléné',
+      text: 'Amour, Famille, Projets, Argent et Vous : vous choisissez quinze cartes, et Marc répond vraiment à votre question.',
+      cta: 'Consulter Marc',
       art: 'croix',
-      badge: 'Séléné',
+      badge: 'Marc',
     },
     {
       to: '/oracle/oui-medite',
@@ -73,7 +73,7 @@ function TileArt({ kind }) {
 }
 
 export default function OracleHubPage() {
-  useOracleHead('L’Oracle de Séléné — Choisissez votre tirage')
+  useOracleHead('Les Cartes de Marc — Choisissez votre tirage')
   const { soundEnabled, ambientPlaying, toggleSound } = useOracleSound()
   const native = isNativeApp()
   const moon = getMoonPhase()
@@ -100,7 +100,7 @@ export default function OracleHubPage() {
       <header className="tc-header">
         <div className="tc-brand">
           <span className="tc-brand-sigil" aria-hidden="true">☾</span>
-          <span className="tc-brand-name">SÉLÉNÉ</span>
+          <span className="tc-brand-name">LES CARTES DE MARC</span>
           <span className="tc-brand-sep" aria-hidden="true">·</span>
           <span className="tc-brand-tag">Terre &amp; Ciel</span>
         </div>
@@ -117,9 +117,10 @@ export default function OracleHubPage() {
             {DECK_SIZE} cartes · Ce soir, {moon.label} <span aria-hidden="true">{moon.symbol}</span>
           </p>
           <h1 className="tc-title">
-            L’Oracle <span>de</span> Séléné
+            Les Cartes <span>de</span> Marc
           </h1>
           <p className="tc-subtitle">Quelle question vous amène ? Choisissez votre tirage.</p>
+          <p className="oh-dedication">En hommage à Marc, mon grand-père, qui savait lire les cartes… et les gens.</p>
         </section>
 
         <ul className="oh-tiles">

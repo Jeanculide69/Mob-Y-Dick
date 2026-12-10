@@ -1,5 +1,5 @@
 /**
- * OraclePromoAdmin — Codes promo de l'Oracle Terre & Ciel (L'Oracle de Séléné).
+ * OraclePromoAdmin — Codes promo de l'Oracle Terre & Ciel (Les Cartes de Marc).
  *
  * - Créer un code : réduction en % (100 % = lecture offerte), nombre
  *   d'utilisations max, date de fin, note interne.
@@ -148,7 +148,7 @@ export default function OraclePromoAdmin() {
   return (
     <div className="opa">
       <p className="opa-intro">
-        Lecture complète de Séléné : <strong>0,99 €</strong>. Un code à <strong>100 %</strong> offre la
+        Lecture complète de Marc : <strong>0,99 €</strong>. Un code à <strong>100 %</strong> offre la
         lecture ; une réduction partielle baisse le prix (minimum Stripe : 0,50 €). Page :{' '}
         <a href="/oracle" target="_blank" rel="noreferrer">/oracle</a>
       </p>

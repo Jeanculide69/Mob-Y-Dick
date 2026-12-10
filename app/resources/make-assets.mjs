@@ -50,7 +50,7 @@ async function main() {
   const splash = svg(
     `<rect width="2732" height="2732" fill="url(#bg)"/><rect width="2732" height="2732" fill="url(#glow)"/>
      <g transform="translate(1366 1250) scale(1.15) translate(-512 -512)">${emblem}</g>
-     <text x="1366" y="1830" text-anchor="middle" font-family="Georgia, serif" font-size="120" letter-spacing="24" fill="#F2D68F">SÉLÉNÉ</text>
+     <text x="1366" y="1830" text-anchor="middle" font-family="Georgia, serif" font-size="120" letter-spacing="24" fill="#F2D68F">LES CARTES DE MARC</text>
      <text x="1366" y="1930" text-anchor="middle" font-family="Georgia, serif" font-size="56" letter-spacing="14" fill="#D9B061" opacity="0.8">L’ORACLE TERRE &amp; CIEL</text>`,
     2732,
     2732,

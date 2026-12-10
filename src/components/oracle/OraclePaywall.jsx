@@ -1,5 +1,5 @@
 /**
- * Déblocage de la lecture de Séléné : 0,99 € par carte bancaire (Stripe)
+ * Déblocage de la lecture de Marc : 0,99 € par carte bancaire (Stripe)
  * ou code promo. Le prix est TOUJOURS recalculé par le serveur.
  */
 import { useMemo, useState } from 'react'
@@ -109,7 +109,7 @@ function PaywallInner({ draw, question, onUnlocked }) {
       <div className="oc-paywall-head">
         <span className="oc-paywall-crystal" aria-hidden="true">🔮</span>
         <div>
-          <h3>Séléné a vu bien plus que cela…</h3>
+          <h3>Marc a vu bien plus que cela…</h3>
           <p>
             La lecture complète, tas par tas et carte par carte : ce qui se trame en amour, en famille, dans vos
             projets et votre porte-monnaie, le moment où ça arrivera, et la réponse à votre question.
@@ -118,7 +118,7 @@ function PaywallInner({ draw, question, onUnlocked }) {
       </div>
 
       <div className="oc-price-line">
-        <span>Lecture complète de Séléné</span>
+        <span>Lecture complète de Marc</span>
         <strong>
           {appliedCode && quote.priceCents !== BASE_PRICE && <s>{euros(BASE_PRICE)}</s>}{' '}
           {isFree ? 'Offerte' : euros(quote.priceCents)}
@@ -156,7 +156,7 @@ function PaywallInner({ draw, question, onUnlocked }) {
 
       {isFree ? (
         <button type="button" className="tc-cta-btn oc-pay-btn" onClick={unlockFree} disabled={processing}>
-          {processing ? 'Séléné se concentre…' : '✦ Recevoir ma lecture'}
+          {processing ? 'Marc se concentre…' : '✦ Recevoir ma lecture'}
         </button>
       ) : !stripePromise ? (
         <p className="oc-pay-error">Le paiement par carte est momentanément indisponible.</p>

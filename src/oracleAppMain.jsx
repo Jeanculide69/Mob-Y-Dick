@@ -1,4 +1,4 @@
-// Point d'entrée de l'appli Android « L'Oracle de Séléné » (Capacitor).
+// Point d'entrée de l'appli Android « Les Cartes de Marc » (Capacitor).
 // Ne contient que l'univers de l'oracle : rien du site Mob-Y Dick.
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

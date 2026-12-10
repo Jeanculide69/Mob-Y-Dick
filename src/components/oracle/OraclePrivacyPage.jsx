@@ -5,22 +5,22 @@ import './TerreEtCiel.css'
 import './OracleCroix.css'
 import './OracleHub.css'
 
-/** Politique de confidentialité de L'Oracle de Séléné (site + appli Android). */
+/** Politique de confidentialité de Les Cartes de Marc (site + appli Android). */
 export default function OraclePrivacyPage() {
-  useOracleHead('Confidentialité — L’Oracle de Séléné')
+  useOracleHead('Confidentialité — Les Cartes de Marc')
   return (
     <div className="tc-root tc-mood-neutral oc-root">
       <div className="tc-backdrop" aria-hidden="true" />
       <header className="tc-header">
         <Link to="/oracle" className="tc-brand oc-brand-link">
           <span className="tc-brand-sigil" aria-hidden="true">☾</span>
-          <span className="tc-brand-name">SÉLÉNÉ</span>
+          <span className="tc-brand-name">LES CARTES DE MARC</span>
         </Link>
       </header>
       <main className="oh-main op-main">
         <article className="oc-reading op-text">
           <h1>Politique de confidentialité</h1>
-          <p className="oc-pay-note">L’Oracle de Séléné — site web et application Android. Dernière mise à jour : 10 décembre 2026.</p>
+          <p className="oc-pay-note">Les Cartes de Marc — site web et application Android. Dernière mise à jour : 10 décembre 2026.</p>
 
           <h2>En bref</h2>
           <p>
@@ -68,7 +68,7 @@ export default function OraclePrivacyPage() {
           </p>
 
           <h2>Enfants</h2>
-          <p>L’Oracle de Séléné est un divertissement destiné aux adultes et ne s’adresse pas aux moins de 18 ans.</p>
+          <p>Les Cartes de Marc est un divertissement destiné aux adultes et ne s’adresse pas aux moins de 18 ans.</p>
 
           <h2>Vos droits</h2>
           <p>

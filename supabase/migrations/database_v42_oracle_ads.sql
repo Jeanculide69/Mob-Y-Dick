@@ -1,7 +1,7 @@
 -- ============================================
 -- V42 — Oracle : déblocage de la lecture par pub récompensée AdMob (appli Android)
 -- ============================================
--- Dans l'appli « L'Oracle de Séléné », la lecture complète se débloque en
+-- Dans l'appli « Les Cartes de Marc », la lecture complète se débloque en
 -- regardant une pub vidéo récompensée. Pour qu'on ne puisse pas tricher, le
 -- déblocage n'est accepté que si Google AdMob confirme lui-même la récompense
 -- (Server-Side Verification, SSV) :

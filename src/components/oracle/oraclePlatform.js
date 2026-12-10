@@ -2,7 +2,7 @@
 // Rien ici ne part sur un serveur : le journal et la graine de la carte du jour
 // restent sur l'appareil de la personne.
 
-/** Vrai dans l'appli Android « L'Oracle de Séléné », faux sur le site web. */
+/** Vrai dans l'appli Android « Les Cartes de Marc », faux sur le site web. */
 export function isNativeApp() {
   return typeof window !== 'undefined' && Boolean(window.Capacitor?.isNativePlatform?.())
 }

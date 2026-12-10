@@ -1,6 +1,6 @@
 {
-  "appId": "com.jc69prod.oracleselene",
-  "appName": "Séléné Oracle",
+  "appId": "com.jc69prod.cartesdemarc",
+  "appName": "Les Cartes de Marc",
   "webDir": "dist-app",
   "android": {
     "backgroundColor": "#091324"

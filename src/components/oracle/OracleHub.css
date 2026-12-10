@@ -332,3 +332,14 @@ a.oh-tile:hover .oh-fan-card {
     height: 160px;
   }
 }
+
+/* Dédicace au grand-père Marc */
+.oh-dedication {
+  margin: 0.6rem auto 0;
+  max-width: 32rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  color: rgba(242, 214, 143, 0.78);
+  text-align: center;
+}

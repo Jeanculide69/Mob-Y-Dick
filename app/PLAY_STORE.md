@@ -1,9 +1,9 @@
-# L'Oracle de Séléné — Application Android
+# Les Cartes de Marc — Application Android
 
 Appli Capacitor construite à partir des pages `/oracle` du site (même code, même serveur Supabase).
 
-- **Identifiant** : `com.jc69prod.oracleselene`
-- **Nom affiché** : Séléné Oracle
+- **Identifiant** : `com.jc69prod.cartesdemarc`
+- **Nom affiché** : Les Cartes de Marc
 - **Contact** : jc69prod@gmail.com
 - **Confidentialité** : https://mob-y-dick.vercel.app/oracle/confidentialite
 
@@ -29,8 +29,8 @@ Pour chaque nouvelle version publiée : augmenter `versionCode` (et `versionName
 
 Tant que rien n'est renseigné, l'appli utilise les **pubs de test officielles de Google**.
 
-1. AdMob → Applications → Ajouter une application → Android, « non publiée » → nom « Séléné Oracle ».
-2. Créer un bloc **Avec récompense** « Lecture Séléné » (récompense : 1 « Lecture »)
+1. AdMob → Applications → Ajouter une application → Android, « non publiée » → nom « Les Cartes de Marc ».
+2. Créer un bloc **Avec récompense** « Lecture Marc » (récompense : 1 « Lecture »)
    - Paramètres avancés → **Vérification côté serveur** → URL de rappel :
      `https://jmklarbngqkwakogmsec.supabase.co/functions/v1/oracle-admob-ssv`
 3. Créer un bloc **Bannière** « Accueil ».
@@ -45,7 +45,7 @@ Tant que rien n'est renseigné, l'appli utilise les **pubs de test officielles d
 
 ## Fiche Google Play (à coller)
 
-**Titre** (30 car. max) : `Séléné – Oracle & Tarot`
+**Titre** (30 car. max) : `Les Cartes de Marc – Oracle`
 
 **Description courte** (80 car. max) :
 `Tirez vos cartes : carte du jour, croix des 5 tas et lecture qui répond vraiment.`
@@ -54,13 +54,13 @@ Tant que rien n'est renseigné, l'appli utilise les **pubs de test officielles d
 
 > Bienvenue sous la Lune. ☾
 >
-> L'Oracle de Séléné est un jeu de 61 cartes original, illustré à l'or fin, entre Ciel et Terre. Posez votre question — ou gardez-la secrète — choisissez vos cartes, et laissez Séléné vous répondre.
+> Les Cartes de Marc est un jeu de 61 cartes original, illustré à l'or fin, entre Ciel et Terre. Posez votre question — ou gardez-la secrète — choisissez vos cartes, et laissez Marc vous répondre.
 >
 > ✦ LA CARTE DU JOUR — gratuite
 > Chaque jour, une carte rien que pour vous et son message. Activez le rappel de 9 h pour ne jamais la manquer.
 >
 > ✦ LA CROIX DES 5 TAS
-> Choisissez vous-même quinze cartes, rangées en cinq tas : Amour, Famille, Projets & travail, Argent… et Vous, au centre. Les tendances de chaque tas s'affichent tout de suite. Regardez une courte vidéo et recevez la lecture complète de Séléné : la réponse à votre question, chaque tas carte par carte, le moment où cela arrivera et son conseil.
+> Choisissez vous-même quinze cartes, rangées en cinq tas : Amour, Famille, Projets & travail, Argent… et Vous, au centre. Les tendances de chaque tas s'affichent tout de suite. Regardez une courte vidéo et recevez la lecture complète de Marc : la réponse à votre question, chaque tas carte par carte, le moment où cela arrivera et son conseil.
 >
 > ✦ OUI OU MÉDITE — gratuit
 > Une question fermée, une carte, une réponse immédiate.
@@ -73,7 +73,7 @@ Tant que rien n'est renseigné, l'appli utilise les **pubs de test officielles d
 >
 > Sans compte, sans inscription : nous ne conservons ni vos questions ni vos tirages.
 >
-> L'Oracle de Séléné est un divertissement. Les tirages ne remplacent pas l'avis d'un professionnel.
+> Les Cartes de Marc est un divertissement. Les tirages ne remplacent pas l'avis d'un professionnel.
 
 **Catégorie** : Divertissement (ou Style de vie) · **Contient des annonces** : Oui · **Achats intégrés** : Non (pour l'instant)
 

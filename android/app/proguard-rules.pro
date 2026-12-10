@@ -20,7 +20,7 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-# ─── L'Oracle de Séléné ───
+# ─── Les Cartes de Marc ───
 # Room instancie ses bases (*_Impl) par réflexion. Sans ces règles, R8 retire
 # androidx.work.impl.WorkDatabase_Impl (utilisé par Google Mobile Ads / WorkManager)
 # et l'appli plante au démarrage : « Failed to create an instance of WorkDatabase ».

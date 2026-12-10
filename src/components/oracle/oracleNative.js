@@ -65,7 +65,7 @@ export async function unlockWithRewardedAd({ draw, question, onStatus }) {
   if (!reward) throw new Error('La vidéo n’a pas été regardée jusqu’au bout.')
 
   // Google confirme la récompense à notre serveur en quelques secondes.
-  onStatus?.('Séléné se concentre…')
+  onStatus?.('Marc se concentre…')
   for (let attempt = 0; attempt < 12; attempt++) {
     const res = await callOracle({ action: 'unlock-ad', nonce, draw, question })
     if (res?.ok) return res.reading
@@ -149,7 +149,7 @@ export async function setDailyReminder(enabled, hour = 9) {
       {
         id: DAILY_ID,
         title: 'Votre carte du jour vous attend ☾',
-        body: 'Séléné a tiré une carte pour vous. Découvrez son message.',
+        body: 'Marc a tiré une carte pour vous. Découvrez son message.',
         // Alarme « non exacte » : pas besoin de la permission spéciale SCHEDULE_EXACT_ALARM
         // (Android 12+) ; un rappel à quelques minutes près suffit pour 9 h.
         schedule: { on: { hour, minute: 0 } },

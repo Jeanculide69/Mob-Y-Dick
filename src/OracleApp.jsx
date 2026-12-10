@@ -1,4 +1,4 @@
-// Appli Android « L'Oracle de Séléné » : routes de l'oracle uniquement.
+// Appli Android « Les Cartes de Marc » : routes de l'oracle uniquement.
 import { Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { setupNativeShell } from './components/oracle/oracleNative'

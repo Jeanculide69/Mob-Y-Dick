@@ -2,7 +2,7 @@
  * oracle-admob-ssv — Server-Side Verification des pubs récompensées AdMob.
  *
  * Google AdMob appelle cette URL (GET) quand un utilisateur de l'appli
- * « L'Oracle de Séléné » a regardé une pub récompensée jusqu'au bout.
+ * « Les Cartes de Marc » a regardé une pub récompensée jusqu'au bout.
  * On vérifie la signature ECDSA de Google, puis on marque le jeton
  * (custom_data) comme récompensé : l'appli peut alors débloquer la lecture
  * via oracle-reading { action: 'unlock-ad' }.

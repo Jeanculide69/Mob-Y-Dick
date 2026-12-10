@@ -1,4 +1,4 @@
-package com.jc69prod.oracleselene;
+package com.jc69prod.cartesdemarc;
 
 import android.graphics.Color;
 import android.os.Bundle;

@@ -17,7 +17,7 @@ import './OracleHub.css'
 const SEEN_KEY = 'oracle-daily-seen'
 
 export default function OracleDailyPage() {
-  useOracleHead('Votre carte du jour — L’Oracle de Séléné')
+  useOracleHead('Votre carte du jour — Les Cartes de Marc')
   const { soundEnabled, ambientPlaying, toggleSound } = useOracleSound()
   const today = useMemo(() => dailyCard(deviceSeed()), [])
   const [revealed, setRevealed] = useState(() => {
@@ -107,7 +107,7 @@ export default function OracleDailyPage() {
             <p className="oc-para">{today.message}</p>
             <div className="oc-meta">
               <h4>
-                <span aria-hidden="true">✦</span> Le conseil de Séléné
+                <span aria-hidden="true">✦</span> Le conseil de Marc
               </h4>
               <p>{today.advice}</p>
             </div>
@@ -127,7 +127,7 @@ export default function OracleDailyPage() {
 
         <div className="od-next">
           <Link to="/oracle/croix" className="tc-cta-btn">
-            ✦ Poser une vraie question à Séléné
+            ✦ Poser une vraie question à Marc
           </Link>
         </div>
 

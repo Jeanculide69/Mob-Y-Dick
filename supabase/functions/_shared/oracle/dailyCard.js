@@ -19,7 +19,7 @@ function hashString(s) {
 }
 
 const OPENERS = [
-  'Pour aujourd’hui, Séléné a tiré pour vous',
+  'Pour aujourd’hui, Marc a tiré pour vous',
   'La Lune vous confie ce matin',
   'Votre carte du jour est',
   'Ce jour s’ouvre sous le signe de',

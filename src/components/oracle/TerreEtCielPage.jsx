@@ -421,10 +421,10 @@ export default function TerreEtCielPage() {
             {/* Teaser élégant pour la future V2 : Oracle Gé + Tirage en croix + IA + Stripe 0,99€ */}
             <Link to="/oracle/croix" className="tc-v2-teaser tc-v2-link">
               <div className="tc-v2-badge">Nouveau</div>
-              <h3>L’Oracle de Séléné · La Croix des 5 Tas</h3>
+              <h3>Les Cartes de Marc · La Croix des 5 Tas</h3>
               <p>
                 Quinze cartes en cinq tas — Amour, Famille, Projets, Argent et Vous — et la
-                lecture complète de Séléné, qui répond vraiment à votre question.
+                lecture complète de Marc, qui répond vraiment à votre question.
               </p>
               <span className="tc-v2-cta">Consulter l’Oracle →</span>
             </Link>

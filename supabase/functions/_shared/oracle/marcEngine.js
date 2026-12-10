@@ -1,9 +1,9 @@
 /**
- * « Séléné » — la voyante de l'Oracle Terre & Ciel.
+ * « Marc » — le liseur de cartes de l'Oracle Terre & Ciel.
  *
  * Moteur d'interprétation 100 % maison (aucune IA externe) qui lit un tirage
  * en croix de 5 tas × 3 cartes, carte par carte puis tas par tas, avec la voix
- * de Séléné : poétique, chaleureuse et franche. Il sert de lecture de secours
+ * de Marc : un grand-père sage, chaleureux et franc. Il sert de lecture de secours
  * quand l'IA (Gemini) ne répond pas.
  *
  * Il tourne CÔTÉ SERVEUR (Edge Function `oracle-reading`) : la lecture complète
@@ -34,22 +34,22 @@ const SEASON_WHEN = { printemps: 'au printemps', été: 'en été', automne: 'en
 
 // ─── Ouverture ──────────────────────────────────────────────────────────────
 const INTROS_QUESTION = [
-  (q) => `Bienvenue sous la Lune. Séléné a entendu votre question — « ${q} » — et les cartes aussi. Les cinq tas sont posés en croix ; écoutons ce qu’ils murmurent.`,
-  (q) => `Vous voilà. Séléné vous attendait. « ${q} »… C’est une question qui compte, je le sens. Vos quinze cartes sont là, choisies par votre main : regardons ensemble.`,
-  (q) => `Approchez, n’ayez crainte. Séléné a lu votre question — « ${q} » — et les cartes avaient beaucoup à dire. Cinq tas, quinze cartes : laissons la lumière se faire.`,
+  (q) => `Asseyez-vous, prenez votre temps. J’ai bien entendu votre question — « ${q} » — et les cartes aussi. Les cinq tas sont posés en croix ; regardons ce qu’ils ont à nous dire.`,
+  (q) => `Vous voilà. « ${q} »… C’est une question qui compte, je le sens bien. Vos quinze cartes sont là, choisies par votre main : lisons-les ensemble, tranquillement.`,
+  (q) => `Approchez. J’ai lu bien des cartes dans ma vie, et la vôtre — « ${q} » — mérite qu’on s’y arrête. Cinq tas, quinze cartes : allons-y pas à pas.`,
 ]
 
 const INTROS_SILENT = [
-  'Bienvenue sous la Lune. Vous avez gardé votre question pour vous, et c’est très bien ainsi : les cartes, elles, l’ont entendue. Cinq tas, quinze cartes : écoutons-les.',
-  'Un secret bien gardé… Votre question est restée dans votre cœur, et c’est parfait ainsi. Les cinq tas sont posés en croix ; Séléné vous les lit.',
+  'Vous avez gardé votre question pour vous, et c’est très bien ainsi : les cartes, elles, l’ont entendue. Cinq tas, quinze cartes : écoutons-les tranquillement.',
+  'Un secret bien gardé… Votre question est restée dans votre cœur, et c’est parfait ainsi. Les cinq tas sont posés en croix ; je vous les lis.',
 ]
 
 // ─── Tas ────────────────────────────────────────────────────────────────────
 const PILE_OPENERS = {
   amour: [
     'Commençons par le cœur, voulez-vous ? C’est toujours là que ça se passe…',
-    'Le tas de l’Amour. Séléné y pose la main… il est vivant, il palpite.',
-    'Ah, l’amour… Voyons ce que les cartes ont à dire sur votre petit cœur.',
+    'Le tas de l’Amour. J’y pose la main… il est vivant, il palpite.',
+    'Ah, l’amour… C’est ce qui compte le plus, croyez-en un homme qui a bien vécu.',
   ],
   famille: [
     'Passons à la famille, à la maison, à ceux qu’on aime sans les avoir choisis.',
@@ -59,7 +59,7 @@ const PILE_OPENERS = {
   projets: [
     'Et maintenant, le travail et les projets. Retroussons nos manches !',
     'Le tas des Projets. Je vois des papiers, des idées, de l’ambition…',
-    'Côté boulot et projets, la boule de cristal s’éclaircit…',
+    'Côté travail et projets : ce qu’on sème avec patience finit toujours par pousser.',
   ],
   argent: [
     'Parlons peu, parlons sous : le tas de l’Argent.',
@@ -68,7 +68,7 @@ const PILE_OPENERS = {
   ],
   vous: [
     'Et au centre de la croix, il y a… vous. Votre état d’esprit, votre énergie, ce que vous portez en dedans.',
-    'Le cœur de la croix, c’est vous-même. Séléné vous regarde avec douceur…',
+    'Le cœur de la croix, c’est vous-même. Regardons-vous avec douceur…',
     'Au milieu de tout cela, il y a vous. Et c’est le plus important.',
   ],
 }
@@ -132,12 +132,12 @@ const ROLE_LINES = [
 
 const PILE_VERDICTS = {
   radieux: [
-    'Quel tas lumineux ! Il brille comme une pleine lune.',
+    'Quel tas lumineux ! Il brille comme un matin de printemps.',
     'Un tas béni des étoiles : savourez-le.',
   ],
   favorable: [
     'C’est un bon tas, ça. Rien de spectaculaire, mais le vent est avec vous.',
-    'Plutôt encourageant : Séléné sourit.',
+    'Plutôt encourageant : ça me fait sourire.',
   ],
   mitige: [
     'Hmm… c’est mitigé. Ni tout blanc, ni tout noir : il faudra y mettre du vôtre.',
@@ -176,7 +176,7 @@ function readPile(rand, draw, pile) {
   }
   // La carte la plus forte du tas donne le conseil
   const strongest = [...cards].reverse().reduce((a, b) => (Math.abs(b.polarity) > Math.abs(a.polarity) ? b : a))
-  ending.push(`Le conseil de Séléné pour ce tas : « ${strongest.conseil} »`)
+  ending.push(`Mon conseil pour ce tas : « ${strongest.conseil} »`)
   paragraphs.push(ending.join(' '))
 
   return {
@@ -215,7 +215,7 @@ function readSynthesis(rand, draw, piles) {
     lines.push('Votre propre carte est sortie : vous êtes le personnage principal de ce qui va se jouer.')
   }
   if (all.some((c) => c.id === 'sceau')) {
-    lines.push('Et le Sceau est sorti : ce que Séléné vous dit là n’est pas une simple tendance, c’est confirmé.')
+    lines.push('Et le Sceau est sorti : ce que je vous dis là n’est pas une simple tendance, c’est confirmé.')
   }
 
   const ciel = all.filter((c) => c.realm === 'ciel').length
@@ -229,9 +229,9 @@ function readSynthesis(rand, draw, piles) {
   const heavy = all.filter((c) => c.polarity <= -2).length
   const bright = all.filter((c) => c.polarity >= 2).length
   if (heavy >= 5) {
-    lines.push('Il y a des cartes lourdes dans votre jeu, je ne vous le cache pas. Mais Séléné le sait : c’est souvent juste avant l’aube que la nuit est la plus noire.')
+    lines.push('Il y a des cartes lourdes dans votre jeu, je ne vous le cache pas. Mais je l’ai appris avec les années : c’est souvent juste avant l’aube que la nuit est la plus noire.')
   } else if (bright >= 5) {
-    lines.push('Et que de belles cartes ! Il y a longtemps que Séléné n’avait pas vu une croix aussi lumineuse.')
+    lines.push('Et que de belles cartes ! Il y a longtemps que je n’avais pas vu une croix aussi lumineuse.')
   }
   return lines
 }
@@ -246,7 +246,7 @@ function readAnswer(question, piles) {
 
   if (isClosedQuestion(question)) {
     if (score >= 3) return { tone: 'oui', label: 'C’est oui !', text: `Pour votre question, c’est le tas « ${focus.label} » qui parle le plus fort, et il dit oui, sans hésiter.` }
-    if (score >= 1) return { tone: 'plutot-oui', label: 'Plutôt oui', text: `Le tas « ${focus.label} » penche vers le oui… à condition que vous y mettiez du vôtre. Séléné y croit.` }
+    if (score >= 1) return { tone: 'plutot-oui', label: 'Plutôt oui', text: `Le tas « ${focus.label} » penche vers le oui… à condition que vous y mettiez du vôtre. Moi, j’y crois.` }
     if (score > -1.5) return { tone: 'pas-encore', label: 'Pas encore', text: `Le tas « ${focus.label} » hésite. La réponse se dessine, mais elle n’est pas encore mûre : laissez-lui un peu de temps.` }
     return { tone: 'non', label: 'Pas pour l’instant', text: `Le tas « ${focus.label} » ne dit pas oui, pas aujourd’hui. Mais un non d’aujourd’hui n’est jamais un non pour toujours.` }
   }
@@ -283,16 +283,16 @@ function readTiming(draw, moon) {
 }
 
 const CLOSINGS = [
-  'Séléné a parlé. Revenez la voir quand la Lune aura tourné… et n’oubliez pas : les cartes montrent le chemin, mais c’est vous qui marchez.',
+  'Voilà ce que les cartes avaient à dire. Revenez me voir quand la Lune aura tourné… et n’oubliez pas : les cartes montrent le chemin, mais c’est vous qui marchez.',
   'Voilà tout ce que les cartes ont voulu dire aujourd’hui. Gardez ce qui vous parle, et laissez le reste aux étoiles.',
-  'La Lune se voile, la séance s’achève. Prenez soin de vous, et revenez raconter à Séléné ce que la vie vous aura apporté.',
+  'Prenez soin de vous, et des vôtres. Et revenez me raconter ce que la vie vous aura apporté : c’est toujours ce que je préfère.',
 ]
 
 /**
  * Lecture complète d'un tirage.
  * @param {{ draw: {piles: Record<string, {n:number, r:boolean}[]>}, question?: string, date?: Date }} input
  */
-export function readSelene({ draw, question = '', date = new Date() }) {
+export function readMarc({ draw, question = '', date = new Date() }) {
   const q = (question || '').trim().slice(0, 240)
   const rand = mulberry32(seedFromDraw(draw))
   const moon = getMoonPhase(date)
@@ -306,11 +306,11 @@ export function readSelene({ draw, question = '', date = new Date() }) {
   // Conseil final : la meilleure carte du tas « Vous » + celle du tas de la question
   const vousCards = pileCards(draw, 'vous')
   const bestVous = vousCards.reduce((a, b) => (b.polarity > a.polarity ? b : a))
-  const advice = `Si Séléné ne devait vous laisser qu’un conseil, ce serait celui-ci : « ${bestVous.conseil} »`
+  const advice = `Si je ne devais vous laisser qu’un conseil, ce serait celui-ci : « ${bestVous.conseil} »`
 
   return {
     version: 1,
-    persona: 'Séléné',
+    persona: 'Marc',
     source: 'local',
     question: q || null,
     moon: { label: moon.label, symbol: moon.symbol },

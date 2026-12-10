@@ -54,7 +54,7 @@ function PileCard({ pick, up, delay, flipDelay }) {
 }
 
 export default function OracleCroixPage() {
-  useOracleHead('L’Oracle de Séléné — Croix des 5 tas')
+  useOracleHead('Les Cartes de Marc — Croix des 5 tas')
 
   // question | shuffling | pick | complete | revealed | reading
   const [phase, setPhase] = useState('question')
@@ -191,9 +191,9 @@ export default function OracleCroixPage() {
     pick: currentPileInfo
       ? `Laissez votre main choisir. Tas « ${currentPileInfo.label} » : carte ${pickInPile} sur ${CARDS_PER_PILE}.`
       : '',
-    complete: 'Vos quinze cartes sont posées. Séléné les retourne…',
+    complete: 'Vos quinze cartes sont posées. Marc les retourne…',
     revealed: 'Les cinq tas sont ouverts. Voici ce qu’ils laissent déjà paraître.',
-    reading: 'Séléné vous dit tout.',
+    reading: 'Marc vous dit tout.',
   }[phase]
 
   return (
@@ -230,9 +230,9 @@ export default function OracleCroixPage() {
               Croix des 5 tas · {DECK_SIZE} cartes · <span title={moon.label}>{moon.symbol}</span>
             </p>
             <h1 className="tc-title">
-              L’Oracle <span>de</span> Séléné
+              Les Cartes <span>de</span> Marc
             </h1>
-            <p className="tc-subtitle">{recovering ? 'Séléné retrouve votre lecture…' : subtitle}</p>
+            <p className="tc-subtitle">{recovering ? 'Marc retrouve votre lecture…' : subtitle}</p>
           </section>
 
           {/* ── 1. Question ── */}
@@ -393,11 +393,11 @@ export default function OracleCroixPage() {
             </div>
           )}
 
-          {/* ── 5. La lecture de Séléné ── */}
+          {/* ── 5. La lecture de Marc ── */}
           {phase === 'reading' && reading && (
             <article className="oc-reading oc-irma" ref={readingRef} aria-live="polite">
               <header className="oc-reading-head">
-                <span className="oc-reading-kicker">☾ La lecture de Séléné</span>
+                <span className="oc-reading-kicker">☾ La lecture de Marc</span>
                 {reading.answer && (
                   <div className={`oc-verdict oc-verdict-${reading.answer.tone}`}>
                     <span className="oc-verdict-label">{reading.answer.label}</span>
@@ -449,7 +449,7 @@ export default function OracleCroixPage() {
                 </div>
                 <div className="oc-meta">
                   <h4>
-                    <span aria-hidden="true">✦</span> Le conseil de Séléné
+                    <span aria-hidden="true">✦</span> Le conseil de Marc
                   </h4>
                   <p>{reading.advice}</p>
                 </div>

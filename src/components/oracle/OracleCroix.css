@@ -815,7 +815,7 @@
 .oc-tendency-mitige { color: #e2dcf6; border-color: rgba(200, 190, 230, 0.4); background: rgba(80, 76, 120, 0.25); }
 .oc-tendency-orageux { color: #f2b48e; border-color: rgba(214, 126, 84, 0.55); background: rgba(110, 53, 35, 0.35); }
 
-/* Verdicts de Séléné */
+/* Verdicts de Marc */
 .oc-verdict-oui,
 .oc-verdict-plutot-oui,
 .oc-verdict-radieux {
@@ -1023,7 +1023,7 @@
   color: rgba(244, 230, 209, 0.55);
 }
 
-/* ─── Lecture de Séléné ─── */
+/* ─── Lecture de Marc ─── */
 .oc-contact {
   margin: 10px 0 0;
   text-align: center;

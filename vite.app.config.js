@@ -1,4 +1,4 @@
-// Construction de l'appli Android « L'Oracle de Séléné » (Capacitor) :
+// Construction de l'appli Android « Les Cartes de Marc » (Capacitor) :
 //   npm run build:app   →   dist-app/   (puis npx cap sync android)
 import fs from 'node:fs'
 import path from 'node:path'
