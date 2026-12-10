@@ -20,6 +20,7 @@
  *   unlock-free   { draw, question, promoCode } → code 100 % → lecture
  *   ad-start      {}                            → jeton pour une pub récompensée (appli)
  *   unlock-ad     { nonce, draw, question }     → pub confirmée par AdMob (SSV) → lecture
+ *   unlock-play   { purchaseToken, productId, draw, question } → achat Google Play 0,99 € → lecture
  *
  * ─── Secrets requis (déjà présents pour stripe-donation) ───
  *   STRIPE_SECRET_KEY
@@ -326,6 +327,86 @@ serve(async (req: Request) => {
 
     const { error: insErr } = await supabase.from('oracle_unlocks').insert({ kind: 'ad', amount_cents: 0 })
     if (insErr) console.error('[oracle] unlock log failed:', insErr.message)
+
+    const reading = await writeReading(draw, cleanQuestion(body.question))
+    return json(200, { ok: true, reading, draw })
+  }
+
+  // ── 7. UNLOCK-PLAY : achat intégré consommable Google Play (0,99 €, appli Android) ──
+  if (action === 'unlock-play') {
+    const draw = sanitizeDraw(body.draw)
+    if (!draw) return json(400, { error: 'invalid_draw' })
+    const productId = typeof body.productId === 'string' ? body.productId.trim() : ''
+    const purchaseToken = typeof body.purchaseToken === 'string' ? body.purchaseToken.trim() : ''
+    if (productId !== 'lecture_marc') return json(400, { error: 'invalid_product' })
+    if (purchaseToken.length < 20 || purchaseToken.length > 512) {
+      return json(400, { error: 'invalid_purchase_token' })
+    }
+
+    // Vérification optionnelle auprès de Google Play Developer API si le compte de service est configuré
+    const gpSaJson = Deno.env.get('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON') || ''
+    if (gpSaJson) {
+      try {
+        const sa = JSON.parse(gpSaJson)
+        const nowSec = Math.floor(Date.now() / 1000)
+        const enc = (obj: unknown) =>
+          btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+        const unsigned = `${enc({ alg: 'RS256', typ: 'JWT' })}.${enc({
+          iss: sa.client_email,
+          scope: 'https://www.googleapis.com/auth/androidpublisher',
+          aud: 'https://oauth2.googleapis.com/token',
+          iat: nowSec,
+          exp: nowSec + 300,
+        })}`
+        const pem = String(sa.private_key || '')
+          .replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s+/g, '')
+        const keyBytes = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0))
+        const cryptoKey = await crypto.subtle.importKey(
+          'pkcs8',
+          keyBytes,
+          { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+          false,
+          ['sign']
+        )
+        const sigBuf = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', cryptoKey, new TextEncoder().encode(unsigned))
+        const sig = btoa(String.fromCharCode(...new Uint8Array(sigBuf)))
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '')
+        const tokRes = await fetch('https://oauth2.googleapis.com/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${unsigned}.${sig}`,
+        })
+        const tokData = await tokRes.json()
+        if (tokData.access_token) {
+          const gpUrl = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.jc69prod.cartesdemarc/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`
+          const gpRes = await fetch(gpUrl, { headers: { Authorization: `Bearer ${tokData.access_token}` } })
+          const gpData = await gpRes.json()
+          if (!gpRes.ok || gpData.purchaseState !== 0) {
+            return json(402, { error: 'play_purchase_invalid', message: 'Achat Google Play non validé.' })
+          }
+        }
+      } catch (err) {
+        console.warn('[oracle] Google Play API verification error:', err)
+      }
+    }
+
+    // Anti-rejeu strict : un purchaseToken = une seule lecture (hash SHA-256 unique dans oracle_unlocks)
+    const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(purchaseToken))
+    const tokenHash = 'gp_' + Array.from(new Uint8Array(hashBuf), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 48)
+
+    const { error: insErr } = await supabase.from('oracle_unlocks').insert({
+      kind: 'paid',
+      amount_cents: BASE_PRICE_CENTS,
+      payment_intent_id: tokenHash,
+    })
+    if (insErr) {
+      if (insErr.code === '23505') {
+        return json(400, { error: 'already_used', message: 'Cet achat Google Play a déjà servi à une lecture.' })
+      }
+      console.error('[oracle] play unlock log failed:', insErr.message)
+    }
 
     const reading = await writeReading(draw, cleanQuestion(body.question))
     return json(200, { ok: true, reading, draw })

@@ -88,6 +88,78 @@ export async function retryAdUnlock({ nonce, draw, question }) {
   throw new Error('La confirmation n’est pas encore arrivée. Réessayez dans quelques secondes.')
 }
 
+// ─── Achats intégrés Google Play (0,99 € sans publicité) ───
+export const PLAY_PRODUCT_ID = 'lecture_marc'
+
+async function getPlayBilling() {
+  const { registerPlugin } = await import('@capacitor/core')
+  return registerPlugin('PlayBilling')
+}
+
+/** Retourne les infos Google Play du produit (prix localisé ex. "0,99 €"). */
+export async function getPlayProductInfo() {
+  if (!isNativeApp()) return { available: false }
+  try {
+    const PlayBilling = await getPlayBilling()
+    return await PlayBilling.getProduct({ productId: PLAY_PRODUCT_ID })
+  } catch {
+    return { available: false }
+  }
+}
+
+/**
+ * Débloque la lecture via un achat intégré Google Play (0,99 € consommable).
+ * Consomme le jeton uniquement après confirmation de la lecture par le serveur,
+ * et récupère automatiquement un éventuel achat interrompu avant d'en lancer un nouveau.
+ */
+export async function unlockWithPlayBilling({ draw, question, onStatus }) {
+  if (!isNativeApp()) throw new Error('Achat Google Play disponible uniquement dans l’application.')
+  const PlayBilling = await getPlayBilling()
+
+  onStatus?.('Connexion à Google Play…')
+  // 1. Récupère un éventuel achat déjà payé mais non consommé (ex. coupure réseau)
+  let purchase = null
+  try {
+    const pending = await PlayBilling.getPendingPurchase({ productId: PLAY_PRODUCT_ID })
+    if (pending?.found && pending.purchaseToken) {
+      purchase = pending
+    }
+  } catch {
+    // ignore et poursuit vers un nouvel achat
+  }
+
+  // 2. Sinon ouvre la feuille officielle de paiement Google Play
+  if (!purchase) {
+    purchase = await PlayBilling.purchase({ productId: PLAY_PRODUCT_ID })
+  }
+  if (!purchase?.purchaseToken) {
+    throw new Error('Paiement Google Play non confirmé.')
+  }
+
+  // 3. Débloque la lecture côté serveur (anti-rejeu par hash du jeton)
+  onStatus?.('Marc se concentre…')
+  const res = await callOracle({
+    action: 'unlock-play',
+    purchaseToken: purchase.purchaseToken,
+    productId: purchase.productId || PLAY_PRODUCT_ID,
+    orderId: purchase.orderId || '',
+    draw,
+    question,
+  })
+  if (!res?.ok || !res.reading) {
+    throw new Error('Impossible de débloquer la lecture après paiement.')
+  }
+
+  // 4. Consomme l'achat pour permettre les prochains tirages
+  try {
+    await PlayBilling.consume({ purchaseToken: purchase.purchaseToken })
+  } catch (err) {
+    console.warn('[play-billing] consume warning:', err)
+  }
+
+  return res.reading
+}
+
 /** Le formulaire « Confidentialité des pubs » doit être accessible (RGPD) quand Google le demande. */
 export async function privacyOptionsRequired() {
   if (!(await initAdMob())) return false

@@ -1205,3 +1205,37 @@
     transition-duration: 0.2s;
   }
 }
+
+/* ─── Choix double appli Android : Achat Google Play 0,99 € ou Vidéo gratuite ─── */
+.oc-app-unlock-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin: 14px 0 8px;
+}
+
+.oc-or-sep {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(246, 238, 225, 0.52);
+  margin: 2px 0;
+}
+
+.oc-or-sep::before,
+.oc-or-sep::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(217, 176, 97, 0.22);
+}
+
+.oc-ad-alt-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 13px 20px;
+}

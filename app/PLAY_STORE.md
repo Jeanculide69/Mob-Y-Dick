@@ -74,7 +74,7 @@ Après publication sur Google Play : AdMob → Applications → Les Cartes de Ma
 >
 > Les Cartes de Marc est un divertissement. Les tirages ne remplacent pas l'avis d'un professionnel.
 
-**Catégorie** : Divertissement (ou Style de vie) · **Contient des annonces** : Oui · **Achats intégrés** : Non (pour l'instant)
+**Catégorie** : Divertissement (ou Style de vie) · **Contient des annonces** : Oui · **Achats intégrés** : Oui (produit consommable `lecture_marc` à 0,99 €)
 
 **Public cible** : 18 ans et plus (pas destinée aux enfants).
 
@@ -88,8 +88,14 @@ Après publication sur Google Play : AdMob → Applications → Les Cartes de Ma
 
 **Visuels** :
 - Icône 512×512 : `app/resources/play-icon-512.png`
-- Image de présentation 1024×500 : à générer
-- Captures d'écran téléphone (2 à 8) : depuis l'émulateur (accueil, carte du jour, croix des tas, lecture)
+- Image de présentation 1024×500 : `app/resources/play-feature-1024x500.png`
+- Captures d'écran téléphone recadrées (`< 2:1`) : `app/resources/screenshots-play/` (`1-accueil.png`, `2-jour.png`, `3-croix.png`, `4-lecture.png`)
+
+## Achats intégrés Google Play (0,99 € sans pub)
+
+- Plugin natif Capacitor : `android/app/src/main/java/com/jc69prod/cartesdemarc/PlayBillingPlugin.java` (Google Play Billing Library `7.1.1`)
+- Identifiant du produit consommable dans Google Play Console (Monétiser avec Play → Produits ponctuels) : **`lecture_marc`** (`0,99 €`)
+- Déblocage serveur + anti-rejeu : `supabase/functions/oracle-reading/index.ts` (`action: 'unlock-play'`, vérifie en plus via Google Play Developer API si le secret `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` est défini dans Supabase).
 
 ## Prochaines étapes possibles
 

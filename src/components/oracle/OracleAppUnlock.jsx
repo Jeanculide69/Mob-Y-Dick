@@ -1,12 +1,19 @@
 /**
- * Déblocage dans l'appli Android : une courte vidéo récompensée (AdMob, vérifiée
- * par Google auprès de notre serveur) ou un code promo. Pas de Stripe dans
- * l'appli (règles Google Play pour le contenu numérique).
+ * Déblocage dans l'appli Android :
+ *   1. Achat intégré Google Play (0,99 €, sans publicité, lecture immédiate)
+ *   2. Vidéo récompensée AdMob gratuite (vérifiée côté serveur par Google SSV)
+ *   3. Code promo
+ * Pas de Stripe dans l'appli (règles Google Play pour le contenu numérique).
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import OracleContact from './OracleContact'
 import { callOracle } from './oracleClient'
-import { retryAdUnlock, unlockWithRewardedAd } from './oracleNative'
+import {
+  getPlayProductInfo,
+  retryAdUnlock,
+  unlockWithPlayBilling,
+  unlockWithRewardedAd,
+} from './oracleNative'
 
 export default function OracleAppUnlock({ draw, question, onUnlocked }) {
   const [status, setStatus] = useState('')
@@ -15,6 +22,36 @@ export default function OracleAppUnlock({ draw, question, onUnlocked }) {
   const [pendingNonce, setPendingNonce] = useState(null)
   const [showCode, setShowCode] = useState(false)
   const [code, setCode] = useState('')
+  const [playPrice, setPlayPrice] = useState('0,99 €')
+
+  useEffect(() => {
+    let alive = true
+    getPlayProductInfo().then((info) => {
+      if (alive && info?.available && info.formattedPrice) {
+        setPlayPrice(info.formattedPrice)
+      }
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const buyWithGooglePlay = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      const reading = await unlockWithPlayBilling({ draw, question, onStatus: setStatus })
+      onUnlocked(reading)
+    } catch (err) {
+      const msg = err?.message || 'L’achat Google Play n’a pas pu aboutir.'
+      // Si l'utilisateur a simplement fermé la feuille Google Play, on ne montre pas d'erreur rouge agressive
+      if (err?.code !== 'USER_CANCELED' && !/annul/i.test(msg)) {
+        setError(msg)
+      }
+      setBusy(false)
+      setStatus('')
+    }
+  }
 
   const watchAd = async () => {
     setBusy(true)
@@ -66,8 +103,8 @@ export default function OracleAppUnlock({ draw, question, onUnlocked }) {
         <div>
           <h3>Marc a vu bien plus que cela…</h3>
           <p>
-            Regardez une courte vidéo et recevez la lecture complète : la réponse à votre question, chaque tas
-            carte par carte, le moment où cela arrivera et le conseil de Marc.
+            Débloquez immédiatement la lecture complète — sans pub avec Google Play ou gratuitement en regardant
+            une courte vidéo : la réponse à votre question, chaque tas carte par carte, le moment et le conseil de Marc.
           </p>
         </div>
       </div>
@@ -77,9 +114,29 @@ export default function OracleAppUnlock({ draw, question, onUnlocked }) {
           {busy ? 'Marc se concentre…' : '✦ Recevoir ma lecture'}
         </button>
       ) : (
-        <button type="button" className="tc-cta-btn oc-pay-btn" onClick={watchAd} disabled={busy}>
-          {busy ? status || 'Un instant…' : '▶ Regarder une vidéo et lire'}
-        </button>
+        <div className="oc-app-unlock-options">
+          <button
+            type="button"
+            className="tc-cta-btn oc-pay-btn"
+            onClick={buyWithGooglePlay}
+            disabled={busy}
+          >
+            {busy ? status || 'Un instant…' : `✦ Payer ${playPrice} · Sans pub`}
+          </button>
+
+          <div className="oc-or-sep" aria-hidden="true">
+            <span>ou gratuitement</span>
+          </div>
+
+          <button
+            type="button"
+            className="oc-ghost-btn oc-pay-btn oc-ad-alt-btn"
+            onClick={watchAd}
+            disabled={busy}
+          >
+            {busy ? status || 'Un instant…' : '▶ Regarder une courte vidéo'}
+          </button>
+        </div>
       )}
 
       {!showCode ? (
@@ -111,10 +168,10 @@ export default function OracleAppUnlock({ draw, question, onUnlocked }) {
       )}
 
       <p className="oc-pay-note">
-        Lecture rédigée par IA via un service tiers · Nous ne conservons ni votre question ni votre tirage ·
-        Divertissement uniquement.
+        Paiement sécurisé par Google Play · Lecture rédigée par IA via un service tiers · Nous ne conservons ni
+        votre question ni votre tirage · Divertissement uniquement.
       </p>
-      <OracleContact prefix="Un souci avec votre lecture ?" />
+      <OracleContact prefix="Un souci avec votre paiement ou votre lecture ?" />
     </div>
   )
 }
