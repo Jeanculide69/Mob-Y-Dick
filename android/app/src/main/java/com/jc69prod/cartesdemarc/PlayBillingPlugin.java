@@ -77,11 +77,12 @@ public class PlayBillingPlugin extends Plugin implements PurchasesUpdatedListene
             .setProductList(Collections.singletonList(product))
             .build();
 
-        billingClient.queryProductDetailsAsync(params, (result, detailsList) -> {
+        billingClient.queryProductDetailsAsync(params, (result, queryResult) -> {
             if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
                 onError.accept("Impossible de consulter le prix Google Play.");
                 return;
             }
+            List<ProductDetails> detailsList = queryResult != null ? queryResult.getProductDetailsList() : null;
             if (detailsList == null || detailsList.isEmpty()) {
                 onError.accept("Produit non disponible sur Google Play pour le moment.");
                 return;
