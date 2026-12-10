@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Les Cartes de Marc · Statistiques</title>
+<style>
+  :root { --bg:#091324; --panel:rgba(255,255,255,.05); --line:rgba(217,176,97,.25); --text:#f3ecdc; --muted:#b9ad93; --gold:#d9b061; --cyan:#7fd3ff; --green:#6fe0a8; --red:#ff7a7a; --pink:#e58fd0; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(ellipse at top,#16264a 0%,#091324 60%,#2a1a14 100%) fixed; color:var(--text); font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { margin:0; font:600 1.15rem Georgia,serif; color:var(--gold); }
+  header .grow { flex:1; }
+  main { padding:16px; max-width:1280px; margin:0 auto; }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer; font:inherit; }
+  button.active { border-color:var(--gold); color:var(--gold); }
+  a { color:var(--gold); }
+  table { width:100%; border-collapse:collapse; margin-top:10px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:.85rem; }
+  .muted { color:var(--muted); } .good { color:var(--green); } .gold { color:var(--gold); } .cyan { color:var(--cyan); } .bad { color:var(--red); }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-top:12px; }
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:14px; margin-top:14px; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .kpi .val { font-size:1.7rem; font-weight:700; line-height:1.2; margin:4px 0; }
+  .center { text-align:center; padding:80px 16px; }
+  .bar { height:10px; border-radius:6px; background:linear-gradient(90deg,var(--gold),var(--pink)); }
+  .tablewrap { overflow-x:auto; }
+</style>
+</head>
+<body>
+<header><h1>🌙 Les Cartes de Marc · Statistiques</h1><span class="grow"></span><span id="who" class="muted"></span></header>
+<main id="app"><div class="center">Chargement…</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+const sb = supabase.createClient("https://jmklarbngqkwakogmsec.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impta2xhcmJuZ3Frd2Frb2dtc2VjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwMTYwNTYsImV4cCI6MjA5NDU5MjA1Nn0.jedA_EvScFSRRusfcybLTPmDIOP866zkxoW2J8MjQOY");
+const app = document.getElementById("app");
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const paysFr = new Intl.DisplayNames(["fr"], { type: "region" });
+const paysNom = (iso) => !iso || iso === "??" ? "Inconnu" : (() => { try { return paysFr.of(iso); } catch { return iso; } })();
+const drapeau = (iso) => !iso || iso === "??" ? "🏳️" : String.fromCodePoint(...[...iso.toUpperCase()].map((c) => 127397 + c.charCodeAt(0)));
+const euros = (c) => (c / 100).toFixed(2).replace(".", ",") + " €";
+const rate = (a, b) => b ? Math.round(100 * a / b) + " %" : "—";
+const COLORS = ["#d9b061", "#7fd3ff", "#e58fd0", "#6fe0a8", "#a98bff", "#ff9a6b"];
+let days = 30, geo = null, timer = null;
+
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { app.innerHTML = `<div class="center"><p>Connecte-toi d'abord sur le site avec ton compte administrateur, puis reviens sur cette page.</p><p><a href="/">Aller sur le site →</a></p></div>`; return; }
+  document.getElementById("who").textContent = session.user.email ?? "";
+  geo = await (await fetch("https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_110m_admin_0_countries.geojson")).json();
+  load();
+}
+
+async function load() {
+  const { data: g, error } = await sb.rpc("admin_oracle_stats", { p_days: days });
+  if (error) { app.innerHTML = `<div class="center bad">${esc(error.message)}</div>`; return; }
+  const countries = g.countries || [], live = g.live || [], f = g.funnel || {}, ut = g.unlocks_total || {};
+  const unlocksP = (g.unlocks_daily || []).reduce((a, d) => ({ paid: a.paid + d.paid, ad: a.ad + d.ad, free: a.free + d.free, cents: a.cents + d.cents }), { paid: 0, ad: 0, free: 0, cents: 0 });
+  const visitors = countries.reduce((a, c) => a + c.visitors, 0);
+  const liveN = live.reduce((a, l) => a + l.visitors, 0);
+  const byIso = Object.fromEntries(countries.map((c) => [c.iso2, c]));
+  const liveByIso = {}; live.forEach((l) => liveByIso[l.iso2] = (liveByIso[l.iso2] || 0) + l.visitors);
+  const periode = days === 1 ? "aujourd'hui" : days + " j";
+  app.innerHTML = `
+  <div class="row" style="justify-content:space-between">
+    <div><b>Vue en direct</b> <span class="muted">· mise à jour toutes les 20 s · ${new Date().toLocaleTimeString("fr-FR")}</span></div>
+    <div class="row">${[1, 7, 30, 90].map((d) => `<button data-days="${d}" class="${d === days ? "active" : ""}">${d === 1 ? "Aujourd'hui" : d + " jours"}</button>`).join("")}</div>
+  </div>
+  <div class="grid">
+    <div class="kpi"><div class="muted">En ce moment (5 min)</div><div class="val good">${liveN}</div><div class="muted">${g.active_1h} sur la dernière heure</div></div>
+    <div class="kpi"><div class="muted">Visiteurs actifs (${periode})</div><div class="val cyan">${visitors}</div><div class="muted">Appli ${f.app ?? 0} · Site ${f.web ?? 0}</div></div>
+    <div class="kpi"><div class="muted">Lectures débloquées (${periode})</div><div class="val gold">${unlocksP.paid + unlocksP.ad + unlocksP.free}</div><div class="muted">${unlocksP.ad} vidéo · ${unlocksP.paid} payées · ${unlocksP.free} code promo</div></div>
+    <div class="kpi"><div class="muted">Ventes (${periode})</div><div class="val">${euros(unlocksP.cents)}</div><div class="muted">Depuis le début : ${ut.all ?? 0} lectures · ${euros(ut.cents ?? 0)} (brut)</div></div>
+  </div>
+  <div class="panel" style="position:relative"><div id="map"></div><div id="tip" style="position:absolute;display:none;pointer-events:none;background:#16264a;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.85rem"></div>
+    <div class="muted" style="font-size:.8rem">Couleur = visiteurs sur la période · points verts = en ce moment. Pays approximatif (centre de données Cloudflare le plus proche), aucune adresse IP conservée. Les ouvertures de l'appli sans lecture ne sont pas encore comptées (prochaine mise à jour de l'appli).</div></div>
+  <div class="two">
+    <div class="panel" style="margin-top:0"><b>Parcours (${periode})</b>
+      <table>
+        <tr><th>Étape</th><th>Nombre</th><th>Taux</th></tr>
+        <tr><td>Vidéo lancée</td><td>${f.ad_start ?? 0}</td><td></td></tr>
+        <tr><td>→ Lecture obtenue après la vidéo</td><td>${f.ad_unlock ?? 0}</td><td>${rate(f.ad_unlock, f.ad_start)}</td></tr>
+        <tr><td>Prix consulté (site)</td><td>${f.quote ?? 0}</td><td></td></tr>
+        <tr><td>→ Paiement carte lancé</td><td>${f.intent ?? 0}</td><td>${rate(f.intent, f.quote)}</td></tr>
+        <tr><td>→ Paiement carte réussi</td><td>${f.card_paid ?? 0}</td><td>${rate(f.card_paid, f.intent)}</td></tr>
+        <tr><td>Achat Google Play (appli)</td><td>${f.play_paid ?? 0}</td><td></td></tr>
+        <tr><td>Code promo gratuit</td><td>${f.promo_free ?? 0}</td><td></td></tr>
+        <tr><td class="${(f.errors ?? 0) ? "bad" : "muted"}">Échecs (toutes étapes)</td><td class="${(f.errors ?? 0) ? "bad" : ""}">${f.errors ?? 0}</td><td></td></tr>
+      </table></div>
+    <div class="panel" style="margin-top:0"><b>Pays (${periode})</b><div class="tablewrap"><table><tr><th>Pays</th><th>Visiteurs</th><th>Lectures</th><th>Payées</th><th>Part</th></tr>${countries.map((c) => `<tr><td>${drapeau(c.iso2)} ${esc(paysNom(c.iso2))}</td><td><b>${c.visitors}</b></td><td>${c.readings}</td><td>${c.paid}</td><td class="muted">${rate(c.visitors, visitors)}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">Les données arrivent à la prochaine lecture.</td></tr>`}</table></div></div>
+  </div>
+  <div class="panel"><b>Historique</b> <span class="muted">· visiteurs par pays (barres) et lectures débloquées (ligne dorée)</span><div id="histo"></div></div>
+  <div class="two">
+    <div class="panel" style="margin-top:0"><b>Heures d'utilisation</b> <span class="muted">· heure de Paris</span><div id="hours"></div></div>
+    <div class="panel" style="margin-top:0"><b>Villes</b> <span class="muted">· centre de données le plus proche</span><div class="tablewrap"><table><tr><th>Ville</th><th>Pays</th><th>Visiteurs</th></tr>${(g.cities || []).slice(0, 15).map((c) => `<tr><td>${esc(c.city)}</td><td>${drapeau(c.iso2)} ${esc(paysNom(c.iso2))}</td><td>${c.visitors}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">—</td></tr>`}</table></div></div>
+  </div>`;
+  app.querySelectorAll("button[data-days]").forEach((b) => b.onclick = () => { days = +b.dataset.days; load(); });
+  drawMap(byIso, liveByIso); drawHisto(g.daily || [], g.unlocks_daily || [], g.days); drawHours(g.hours || []);
+  clearTimeout(timer); timer = setTimeout(() => document.visibilityState === "visible" ? load() : (timer = setTimeout(load, 20000)), 20000);
+}
+
+function drawMap(byIso, liveByIso) {
+  const W = 1000, H = 470, proj = d3.geoNaturalEarth1().fitSize([W, H], geo), path = d3.geoPath(proj);
+  const isoOf = (x) => x.properties.ISO_A2_EH && x.properties.ISO_A2_EH !== "-99" ? x.properties.ISO_A2_EH : x.properties.ISO_A2;
+  const max = Math.max(1, ...Object.values(byIso).filter((c) => c.iso2 !== "??").map((c) => c.visitors));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+  for (const x of geo.features) { const c = byIso[isoOf(x)]; svg += `<path d="${path(x)}" fill="${c ? d3.interpolateRgb("#5a4a2a", "#d9b061")(Math.sqrt(c.visitors / max)) : "rgba(255,255,255,.06)"}" stroke="rgba(217,176,97,.25)" stroke-width=".5" data-iso="${isoOf(x)}"></path>`; }
+  for (const [iso, n] of Object.entries(liveByIso)) {
+    const x = geo.features.find((y) => isoOf(y) === iso); if (!x) continue;
+    const [cx, cy] = proj(d3.geoCentroid(x)), r = 5 + Math.min(10, n * 2);
+    svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#6fe0a8" fill-opacity=".35"><animate attributeName="r" values="${r};${r + 8};${r}" dur="2s" repeatCount="indefinite"/></circle><circle cx="${cx}" cy="${cy}" r="4" fill="#6fe0a8" data-iso="${iso}"/>`;
+  }
+  const box = document.getElementById("map"), tip = document.getElementById("tip");
+  box.innerHTML = svg + "</svg>";
+  box.querySelectorAll("[data-iso]").forEach((el) => {
+    el.onmousemove = (ev) => { const iso = el.dataset.iso, c = byIso[iso], r = box.parentElement.getBoundingClientRect(); tip.style.display = "block"; tip.style.left = (ev.clientX - r.left + 14) + "px"; tip.style.top = (ev.clientY - r.top + 10) + "px";
+      tip.innerHTML = `<b>${drapeau(iso)} ${esc(paysNom(iso))}</b><br>${c ? `${c.visitors} visiteur(s) · ${c.readings} lecture(s) · ${c.paid} payée(s)` : "Aucun visiteur sur la période"}${liveByIso[iso] ? `<br><span class="good">${liveByIso[iso]} en ce moment</span>` : ""}`; };
+    el.onmouseleave = () => tip.style.display = "none";
+  });
+}
+
+function drawHisto(daily, unlocks, nDays) {
+  const end = new Date(); end.setUTCHours(0, 0, 0, 0);
+  const dates = []; for (let i = nDays - 1; i >= 0; i--) dates.push(new Date(end - i * 864e5).toISOString().slice(0, 10));
+  const tot = {}; daily.forEach((d) => tot[d.iso2] = (tot[d.iso2] || 0) + d.players);
+  const top = Object.keys(tot).filter((k) => k !== "??").sort((a, b) => tot[b] - tot[a]).slice(0, 5), series = [...top, "autres", "??"];
+  const val = {}; daily.forEach((d) => { const k = top.includes(d.iso2) ? d.iso2 : d.iso2 === "??" ? "??" : "autres"; (val[d.day] ||= {})[k] = ((val[d.day] || {})[k] || 0) + d.players; });
+  const unl = Object.fromEntries(unlocks.map((u) => [u.day, u.paid + u.ad + u.free]));
+  const max = Math.max(1, ...dates.map((d) => Object.values(val[d] || {}).reduce((a, b) => a + b, 0)), ...dates.map((d) => unl[d] || 0));
+  const W = 1000, H = 220, pad = 28, bw = (W - pad) / dates.length;
+  const col = (k) => k === "??" ? "rgba(255,255,255,.25)" : k === "autres" ? "#a98bff" : COLORS[top.indexOf(k) % COLORS.length];
+  let svg = `<svg viewBox="0 0 ${W} ${H + 24}" style="width:100%;height:auto">`;
+  [0, .5, 1].forEach((t) => svg += `<line x1="${pad}" x2="${W}" y1="${H - t * (H - 10)}" y2="${H - t * (H - 10)}" stroke="rgba(255,255,255,.08)"/><text x="0" y="${H - t * (H - 10) + 4}" fill="#b9ad93" font-size="11">${Math.round(t * max)}</text>`);
+  dates.forEach((d, i) => {
+    let y = H; const x = pad + i * bw + bw * .12, w = bw * .76;
+    for (const k of series) { const n = (val[d] || {})[k] || 0; if (!n) continue; const h = n / max * (H - 10); y -= h; svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col(k)}"><title>${d} · ${k === "??" ? "Inconnu" : k === "autres" ? "Autres pays" : paysNom(k)} : ${n}</title></rect>`; }
+    if (dates.length <= 31 || i % Math.ceil(dates.length / 15) === 0) svg += `<text x="${x + w / 2}" y="${H + 16}" fill="#b9ad93" font-size="10" text-anchor="middle">${d.slice(8, 10)}/${d.slice(5, 7)}</text>`;
+  });
+  svg += `<polyline points="${dates.map((d, i) => `${pad + i * bw + bw / 2},${H - (unl[d] || 0) / max * (H - 10)}`).join(" ")}" fill="none" stroke="#ffd27a" stroke-width="2"/></svg>`;
+  document.getElementById("histo").innerHTML = svg + `<div class="muted" style="font-size:.8rem">${series.filter((k) => k === "autres" ? Object.values(val).some((v) => v.autres) : k === "??" ? tot["??"] : true).map((k) => `<span style="color:${col(k)}">■</span> ${k === "??" ? "Pays inconnu" : k === "autres" ? "Autres pays" : drapeau(k) + " " + esc(paysNom(k))}`).join(" &nbsp; ")} &nbsp; <span style="color:#ffd27a">━</span> Lectures débloquées</div>`;
+}
+
+function drawHours(hours) {
+  const v = Array(24).fill(0); hours.forEach((h) => v[h.hour] = h.players);
+  const max = Math.max(1, ...v), W = 480, H = 150, bw = W / 24;
+  let svg = `<svg viewBox="0 0 ${W} ${H + 18}" style="width:100%;height:auto">`;
+  v.forEach((n, i) => { const h = n / max * (H - 6); svg += `<rect x="${i * bw + 2}" y="${H - h}" width="${bw - 4}" height="${h}" rx="2" fill="#e58fd0"><title>${i} h : ${n}</title></rect>`; if (i % 3 === 0) svg += `<text x="${i * bw + bw / 2}" y="${H + 14}" fill="#b9ad93" font-size="10" text-anchor="middle">${i}h</text>`; });
+  document.getElementById("hours").innerHTML = svg + "</svg>";
+}
+start();
+</script>
+</body>
+</html>

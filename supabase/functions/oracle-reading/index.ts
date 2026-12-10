@@ -155,7 +155,7 @@ const PROMO_MESSAGES = {
   exhausted: 'Ce code a déjà été utilisé le nombre maximum de fois.',
 }
 
-serve(async (req: Request) => {
+async function handle(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' })
 
@@ -413,4 +413,46 @@ serve(async (req: Request) => {
   }
 
   return json(400, { error: 'unknown_action' })
+}
+
+// ── Statistiques (carte du monde de l'admin) ──
+// Pays approximatif = centre de données Cloudflare qui a reçu la requête (fin de cf-ray, ex. « -CDG »).
+// L'adresse IP n'est jamais stockée : elle sert seulement, avec le navigateur et la date du jour,
+// à une empreinte hachée non réversible qui permet de compter les visiteurs uniques de la journée.
+const LOGGED_ACTIONS = new Set(['quote', 'create-intent', 'unlock-paid', 'unlock-free', 'ad-start', 'unlock-ad', 'unlock-play'])
+const popCache = new Map<string, string | null>()
+
+async function logEvent(req: Request, action: string, status: number) {
+  try {
+    const pop = /-([A-Z]{3})$/.exec((req.headers.get('cf-ray') ?? '').trim())?.[1] ?? null
+    const supabase = admin()
+    let iso2: string | null = null
+    if (pop) {
+      if (!popCache.has(pop)) {
+        const { data } = await supabase.from('geo_pops').select('iso2').eq('code', pop).maybeSingle()
+        popCache.set(pop, data?.iso2 ?? null)
+      }
+      iso2 = popCache.get(pop) ?? null
+    }
+    const origin = req.headers.get('origin') ?? ''
+    const platform = /^(https?|capacitor):\/\/localhost/i.test(origin) ? 'app' : 'web'
+    const ip = (req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim()
+    const day = new Date().toISOString().slice(0, 10)
+    const raw = `${ip}|${req.headers.get('user-agent') ?? ''}|${day}|${SUPABASE_SERVICE_ROLE_KEY.slice(-24)}`
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))
+    const visitor = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24)
+    await supabase.from('oracle_events').insert({ action, platform, status, ok: status >= 200 && status < 300, pop, iso2, visitor })
+  } catch (e) {
+    console.warn('[oracle] stats :', (e as Error).message)
+  }
+}
+
+serve(async (req: Request) => {
+  let action = ''
+  if (req.method === 'POST') {
+    try { action = String((await req.clone().json())?.action ?? '') } catch { /* corps invalide : géré par handle */ }
+  }
+  const res = await handle(req)
+  if (LOGGED_ACTIONS.has(action)) await logEvent(req, action, res.status)
+  return res
 })
