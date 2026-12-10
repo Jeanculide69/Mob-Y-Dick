@@ -120,7 +120,6 @@ export default function OracleHubPage() {
             Les Cartes <span>de</span> Marc
           </h1>
           <p className="tc-subtitle">Quelle question vous amène ? Choisissez votre tirage.</p>
-          <p className="oh-dedication">En hommage à Marc, mon grand-père, qui savait lire les cartes… et les gens.</p>
         </section>
 
         <ul className="oh-tiles">
