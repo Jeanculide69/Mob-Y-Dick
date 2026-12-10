@@ -5,6 +5,7 @@
  */
 import { callOracle } from './oracleClient'
 import { isNativeApp } from './oraclePlatform'
+import { tr } from './oracleI18n'
 
 // Identifiants AdMob de l'appli « Les Cartes de Marc » (compte AdMob JC69Prod).
 // Ils ne sont pas secrets : ils sont lisibles dans toute appli publiée.
@@ -225,8 +226,8 @@ export async function setDailyReminder(enabled, hour = 9) {
     notifications: [
       {
         id: DAILY_ID,
-        title: 'Votre carte du jour vous attend ☾',
-        body: 'Marc a tiré une carte pour vous. Découvrez son message.',
+        title: tr('Votre carte du jour vous attend ☾'),
+        body: tr('Marc a tiré une carte pour vous. Découvrez son message.'),
         // Alarme « non exacte » : pas besoin de la permission spéciale SCHEDULE_EXACT_ALARM
         // (Android 12+) ; un rappel à quelques minutes près suffit pour 9 h.
         schedule: { on: { hour, minute: 0 } },

@@ -1,5 +1,6 @@
 // Outils côté navigateur pour l'Oracle : mélange, coupe, distribution en tas, appels serveur.
 import { supabase } from '../../supabaseClient'
+import { getOracleLang } from './oracleI18n'
 import { ORACLE_DECK, canReverse, getCardByNumber } from '../../../supabase/functions/_shared/oracle/oracleDeck.js'
 import { CARDS_PER_PILE, PILES, TOTAL_CARDS } from '../../../supabase/functions/_shared/oracle/oracleDraw.js'
 
@@ -83,7 +84,7 @@ export function clearPendingPayment() {
 
 /** Appel à l'Edge Function `oracle-reading` avec message d'erreur lisible. */
 export async function callOracle(body) {
-  const { data, error } = await supabase.functions.invoke('oracle-reading', { body })
+  const { data, error } = await supabase.functions.invoke('oracle-reading', { body: { lang: getOracleLang(), ...body } })
   if (error) {
     let payload = null
     try {

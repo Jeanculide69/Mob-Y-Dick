@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import OracleContact, { ORACLE_CONTACT_EMAIL } from './OracleContact'
 import { useOracleHead } from './useOracleHead'
+import OracleLangPicker from './OracleLangPicker'
 import './TerreEtCiel.css'
 import './OracleCroix.css'
 import './OracleHub.css'
@@ -16,6 +17,7 @@ export default function OraclePrivacyPage() {
           <span className="tc-brand-sigil" aria-hidden="true">☾</span>
           <span className="tc-brand-name">LES CARTES DE MARC</span>
         </Link>
+        <OracleLangPicker />
       </header>
       <main className="oh-main op-main">
         <article className="oc-reading op-text">
@@ -37,7 +39,7 @@ export default function OraclePrivacyPage() {
           </p>
           <p>
             Nous tenons seulement un journal anonyme des déblocages (date, type : vidéo, paiement ou code promo,
-            montant, code promo utilisé), sans aucune donnée vous concernant, pour nos statistiques.
+            montant, code promo utilisé) et des statistiques de fréquentation anonymes (pays approximatif, déduit du centre de données le plus proche, sans conserver d’adresse IP), sans aucune donnée vous concernant.
           </p>
 
           <h2>Publicité (application Android)</h2>

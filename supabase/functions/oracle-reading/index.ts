@@ -47,10 +47,13 @@ const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY') || ''
  * sinon la lecture du moteur maison. Ne lève jamais d'erreur : la personne a
  * toujours sa lecture.
  */
-async function writeReading(draw, question: string) {
+// Langue choisie dans l'Oracle (sélecteur du site / de l'appli) → langue de rédaction de Gemini.
+const LANGUAGE_NAMES: Record<string, string> = { fr: 'Français', en: 'English', es: 'Español', de: 'Deutsch', pt: 'Português' }
+
+async function writeReading(draw, question: string, language = 'Français') {
   const local = readMarc({ draw, question })
   try {
-    const ai = await geminiReading({ draw, question, irma: local, apiKey: GEMINI_API_KEY })
+    const ai = await geminiReading({ draw, question, irma: local, apiKey: GEMINI_API_KEY, language })
     if (ai.ok) return ai.reading
     console.warn('[oracle] Gemini indisponible, lecture locale servie :', ai.errors.join(' | '))
   } catch (err) {
@@ -254,7 +257,7 @@ async function handle(req: Request): Promise<Response> {
     }
     if (insErr && insErr.code !== '23505') console.error('[oracle] unlock log failed:', insErr.message)
 
-    const reading = await writeReading(draw, cleanQuestion(body.question))
+    const reading = await writeReading(draw, cleanQuestion(body.question), LANGUAGE_NAMES[String(body.lang ?? 'fr')] || 'Français')
     return json(200, { ok: true, reading, draw })
   }
 
@@ -281,7 +284,7 @@ async function handle(req: Request): Promise<Response> {
     })
     if (insErr) console.error('[oracle] unlock log failed:', insErr.message)
 
-    const reading = await writeReading(draw, cleanQuestion(body.question))
+    const reading = await writeReading(draw, cleanQuestion(body.question), LANGUAGE_NAMES[String(body.lang ?? 'fr')] || 'Français')
     return json(200, { ok: true, reading, draw })
   }
 
@@ -328,7 +331,7 @@ async function handle(req: Request): Promise<Response> {
     const { error: insErr } = await supabase.from('oracle_unlocks').insert({ kind: 'ad', amount_cents: 0 })
     if (insErr) console.error('[oracle] unlock log failed:', insErr.message)
 
-    const reading = await writeReading(draw, cleanQuestion(body.question))
+    const reading = await writeReading(draw, cleanQuestion(body.question), LANGUAGE_NAMES[String(body.lang ?? 'fr')] || 'Français')
     return json(200, { ok: true, reading, draw })
   }
 
@@ -408,7 +411,7 @@ async function handle(req: Request): Promise<Response> {
       console.error('[oracle] play unlock log failed:', insErr.message)
     }
 
-    const reading = await writeReading(draw, cleanQuestion(body.question))
+    const reading = await writeReading(draw, cleanQuestion(body.question), LANGUAGE_NAMES[String(body.lang ?? 'fr')] || 'Français')
     return json(200, { ok: true, reading, draw })
   }
 

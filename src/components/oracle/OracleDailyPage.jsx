@@ -1,3 +1,4 @@
+import { oracleLocale, useOracleLang } from './oracleI18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CelestialCanvas from './CelestialCanvas'
@@ -52,7 +53,8 @@ export default function OracleDailyPage() {
   }
 
   const { card } = today
-  const dateLabel = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+  useOracleLang()
+  const dateLabel = new Date().toLocaleDateString(oracleLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
     <div className={`tc-root tc-mood-${revealed ? 'oui' : 'neutral'} oc-root`}>

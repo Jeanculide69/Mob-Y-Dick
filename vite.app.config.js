@@ -14,7 +14,10 @@ function copyOracleAssets() {
   return {
     name: 'copy-oracle-assets',
     closeBundle() {
-      const files = ['sounds/terre-et-ciel-ambiance.mp3']
+      const files = [
+        'sounds/oracle-voyage-zen.mp3',
+        'sounds/oracle-lofi-mystique.mp3',
+      ]
       for (const f of files) {
         const dest = path.join(outDir, f)
         fs.mkdirSync(path.dirname(dest), { recursive: true })

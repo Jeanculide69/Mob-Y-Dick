@@ -110,7 +110,7 @@ function validate(json) {
   return ['intro', 'synthese', 'quand', 'conseil', 'conclusion'].every((k) => validText(json[k], 10))
 }
 
-async function callModel({ model, apiKey, prompt, timeoutMs }) {
+async function callModel({ model, apiKey, prompt, system = SYSTEM, timeoutMs }) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
@@ -125,7 +125,7 @@ async function callModel({ model, apiKey, prompt, timeoutMs }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
+        systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig,
       }),
@@ -153,7 +153,16 @@ async function callModel({ model, apiKey, prompt, timeoutMs }) {
  * Essaie les modèles dans l'ordre jusqu'à une réponse valide, dans la limite de `totalMs`.
  * @returns {Promise<{ok: true, reading: object, model: string, errors: string[]} | {ok: false, errors: string[]}>}
  */
-export async function geminiReading({ draw, question, irma, apiKey, models = DEFAULT_GEMINI_MODELS, totalMs = 45000 }) {
+// Langue de la lecture : par défaut le français ; sinon Marc écrit dans la langue choisie par le consultant.
+function systemFor(language) {
+  if (!language || language === 'Français') return SYSTEM
+  return SYSTEM + `
+LANGUE DE LA LECTURE
+- Le consultant lit en ${language} : rédige TOUS les textes du JSON en ${language} (forme polie, même ton chaleureux), et non en français.
+- Traduis naturellement le nom des cartes et des tas quand tu les cites. Les sens fournis sont en français : comprends-les, mais écris en ${language}.`
+}
+
+export async function geminiReading({ draw, question, irma, apiKey, language, models = DEFAULT_GEMINI_MODELS, totalMs = 45000 }) {
   if (!apiKey) return { ok: false, errors: ['pas de clé Gemini'] }
   const prompt = buildGeminiPrompt({ draw, question, irma })
   const deadline = Date.now() + totalMs
@@ -161,7 +170,7 @@ export async function geminiReading({ draw, question, irma, apiKey, models = DEF
   for (const model of models) {
     const left = deadline - Date.now()
     if (left < 4000) break
-    const res = await callModel({ model, apiKey, prompt, timeoutMs: Math.min(left, 30000) })
+    const res = await callModel({ model, apiKey, prompt, system: systemFor(language), timeoutMs: Math.min(left, 30000) })
     if (res.ok) return { ok: true, reading: mergeIntoReading(irma, res.json, model), model, errors }
     errors.push(res.error)
   }

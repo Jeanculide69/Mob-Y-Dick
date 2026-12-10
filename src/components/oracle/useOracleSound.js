@@ -1,9 +1,12 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import {
+  getActiveTrackId,
+  getAmbientMode,
   holdAmbient,
   isAmbientPlaying,
   isSoundOn,
   releaseAmbient,
+  setAmbientMode,
   setSoundOn,
   startAmbientLoop,
   subscribeAudio,
@@ -19,6 +22,8 @@ import {
 export function useOracleSound() {
   const soundEnabled = useSyncExternalStore(subscribeAudio, isSoundOn, () => true)
   const ambientPlaying = useSyncExternalStore(subscribeAudio, isAmbientPlaying, () => false)
+  const ambientMode = useSyncExternalStore(subscribeAudio, getAmbientMode, () => 'auto')
+  const activeTrackId = useSyncExternalStore(subscribeAudio, getActiveTrackId, () => 'voyage-zen')
 
   useEffect(() => {
     holdAmbient()
@@ -37,6 +42,9 @@ export function useOracleSound() {
   return {
     soundEnabled,
     ambientPlaying,
+    ambientMode,
+    activeTrackId,
     toggleSound: () => setSoundOn(!isSoundOn()),
+    setAmbientMode,
   }
 }

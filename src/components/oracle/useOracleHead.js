@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
+import { setOracleTitle } from './oracleI18n'
 
 /** Titre de l'onglet, polices de l'oracle et balise noindex (pages cachées). */
 export function useOracleHead(title) {
   useEffect(() => {
     const prevTitle = document.title
-    document.title = title
+    setOracleTitle(title)
     const fontId = 'tc-oracle-fonts'
     if (!document.getElementById(fontId)) {
       const link = document.createElement('link')

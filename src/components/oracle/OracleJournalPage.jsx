@@ -1,3 +1,4 @@
+import { oracleLocale, useOracleLang } from './oracleI18n'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CelestialCanvas from './CelestialCanvas'
@@ -14,13 +15,14 @@ import './OracleHub.css'
 
 function fmt(ts) {
   try {
-    return new Date(ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    return new Date(ts).toLocaleDateString(oracleLocale(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
   } catch {
     return ''
   }
 }
 
 export default function OracleJournalPage() {
+  useOracleLang()
   useOracleHead('Mon journal — Les Cartes de Marc')
   const { soundEnabled, ambientPlaying, toggleSound } = useOracleSound()
   const [entries, setEntries] = useState(() => readJournal())

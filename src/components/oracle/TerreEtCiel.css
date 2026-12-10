@@ -1133,3 +1133,41 @@
     transition-duration: 0.15s !important;
   }
 }
+
+/* ─── Sélecteur de langue (à côté du bouton son, sur toutes les pages de l'Oracle) ─── */
+.tc-header-tools { display: inline-flex; align-items: center; gap: 8px; }
+.tc-lang { position: relative; }
+.tc-lang-btn { gap: 6px; padding: 7px 12px; }
+.tc-lang-caret { font-size: 0.65rem; opacity: 0.7; }
+.tc-lang-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 60;
+  list-style: none; margin: 0; padding: 6px; min-width: 170px;
+  border-radius: 14px; border: 1px solid rgba(217, 176, 97, 0.35);
+  background: rgba(10, 18, 34, 0.96); backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.tc-lang-menu button {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+  padding: 9px 12px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--tc-gold-light, #f3dca6); font-size: 0.92rem; cursor: pointer;
+}
+.tc-lang-menu button:hover { background: rgba(217, 176, 97, 0.12); }
+.tc-lang-menu button.is-active { background: rgba(217, 176, 97, 0.2); font-weight: 600; }
+
+/* ─── Menu de sélection de piste audio ─── */
+.tc-sound-wrap { position: relative; }
+.tc-sound-menu { min-width: 195px; }
+.tc-sound-menu-sep {
+  height: 1px;
+  margin: 4px 8px;
+  background: rgba(217, 176, 97, 0.22);
+}
+.tc-sound-playing-dot {
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--tc-gold-light, #f3dca6);
+  box-shadow: 0 0 8px rgba(242, 206, 126, 0.75);
+}
+.tc-sound-mute-item { opacity: 0.82; }

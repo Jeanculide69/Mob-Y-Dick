@@ -1,20 +1,32 @@
-// Synthétiseur audio rituel + lecteur de boucle d'ambiance sans coupure (Web Audio API)
+// Synthétiseur audio rituel + lecteur de boucle d'ambiance multi-pistes sans coupure (Web Audio API)
 
-const AMBIENT_URL = '/sounds/terre-et-ciel-ambiance.mp3'
-// Le fichier est mixé fort (≈ -12 LUFS, niveau d'une chanson). 0,12 ≈ -18 dB
-// → ≈ -30 LUFS : une ambiance de fond discrète, sous les sons des cartes.
-const DEFAULT_AMBIENT_VOLUME = 0.12
+export const AMBIENT_TRACKS = [
+  { id: 'voyage-zen', label: 'Voyage Zen', url: '/sounds/oracle-voyage-zen.mp3', duration: 91.428571 },
+  { id: 'lofi-mystique', label: 'Lofi Mystique', url: '/sounds/oracle-lofi-mystique.mp3', duration: 98.461542 },
+]
+
+// Les pistes sont mixées autour de -15,6 / -17,3 dBFS RMS. 0,18 garde une ambiance
+// de fond discrète sous les tintements des cartes.
+const DEFAULT_AMBIENT_VOLUME = 0.18
+const CROSSFADE_SEC = 2.5
 const RELEASE_DELAY_MS = 400 // laisse le temps à la page suivante de l'oracle de reprendre la main
 const SOUND_PREF_KEY = 'oracle-sound'
+const MODE_PREF_KEY = 'oracle-ambient-mode'
+
+const VALID_MODES = new Set(['auto', 'voyage-zen', 'lofi-mystique'])
 
 let audioCtx = null
-let ambientBuffer = null
-let ambientLoading = null
+const ambientBuffers = new Map()
+const ambientLoadings = new Map()
 let ambientSource = null
 let ambientGain = null
 let ambientWanted = false
 let ambientTargetVol = DEFAULT_AMBIENT_VOLUME
 let releaseTimer = null
+let nextTrackTimer = null
+let playGeneration = 0
+let trackStartedAt = 0
+let activeTrackId = AMBIENT_TRACKS[0].id
 const listeners = new Set()
 
 function notify() {
@@ -36,10 +48,32 @@ function readSoundPref() {
   }
 }
 
+function readModePref() {
+  try {
+    const saved = localStorage.getItem(MODE_PREF_KEY)
+    return VALID_MODES.has(saved) ? saved : 'auto'
+  } catch {
+    return 'auto'
+  }
+}
+
 let soundOn = typeof window === 'undefined' ? true : readSoundPref()
+let ambientMode = typeof window === 'undefined' ? 'auto' : readModePref()
+
+if (ambientMode !== 'auto') {
+  activeTrackId = ambientMode
+}
 
 export function isSoundOn() {
   return soundOn
+}
+
+export function getAmbientMode() {
+  return ambientMode
+}
+
+export function getActiveTrackId() {
+  return activeTrackId
 }
 
 export function setSoundOn(on) {
@@ -143,26 +177,181 @@ export function playMediteReveal() {
 
 // ─── Boucle d'ambiance moderne & relaxante (gapless Web Audio API) ───
 
-async function loadAmbientBuffer(ctx) {
-  if (ambientBuffer) return ambientBuffer
-  if (!ambientLoading) {
-    ambientLoading = fetch(AMBIENT_URL)
+function getTrackById(trackId) {
+  return AMBIENT_TRACKS.find((t) => t.id === trackId) || AMBIENT_TRACKS[0]
+}
+
+function getOtherTrackId(trackId) {
+  return trackId === AMBIENT_TRACKS[0].id ? AMBIENT_TRACKS[1].id : AMBIENT_TRACKS[0].id
+}
+
+function clearNextTrackTimer() {
+  if (nextTrackTimer !== null) {
+    clearTimeout(nextTrackTimer)
+    nextTrackTimer = null
+  }
+}
+
+function fadeOutAndStop(ctx, src, gain, fadeSec) {
+  if (!src || !gain || !ctx) return
+  try {
+    const now = ctx.currentTime
+    gain.gain.cancelScheduledValues(now)
+    gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now)
+    gain.gain.linearRampToValueAtTime(0.0001, now + fadeSec)
+    setTimeout(() => {
+      try {
+        src.stop()
+        src.disconnect()
+        gain.disconnect()
+      } catch {
+        // déjà arrêté
+      }
+    }, Math.ceil(fadeSec * 1000) + 60)
+  } catch {
+    try {
+      src.stop()
+    } catch {
+      // noop
+    }
+  }
+}
+
+async function loadTrackBuffer(ctx, trackId) {
+  if (ambientBuffers.has(trackId)) return ambientBuffers.get(trackId)
+  if (!ambientLoadings.has(trackId)) {
+    const track = getTrackById(trackId)
+    const p = fetch(track.url)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.arrayBuffer()
       })
       .then((arr) => ctx.decodeAudioData(arr))
       .then((decoded) => {
-        ambientBuffer = decoded
+        ambientBuffers.set(trackId, decoded)
         return decoded
       })
       .catch((err) => {
-        ambientLoading = null
-        console.warn('Impossible de charger le son d’ambiance:', err)
+        ambientLoadings.delete(trackId)
+        console.warn(`Impossible de charger le son d’ambiance (${trackId}):`, err)
         return null
       })
+    ambientLoadings.set(trackId, p)
   }
-  return ambientLoading
+  return ambientLoadings.get(trackId)
+}
+
+function scheduleAutoNext(ctx, trackId, delayMs, gen) {
+  clearNextTrackTimer()
+  const nextId = getOtherTrackId(trackId)
+  // Précharge la piste suivante en arrière-plan
+  loadTrackBuffer(ctx, nextId)
+  nextTrackTimer = setTimeout(() => {
+    nextTrackTimer = null
+    if (!ambientWanted || gen !== playGeneration || ambientMode !== 'auto') return
+    playTrack(nextId, CROSSFADE_SEC, gen)
+  }, Math.max(200, delayMs))
+}
+
+async function playTrack(trackId, fadeInSec, gen) {
+  const ctx = getAudioContext()
+  if (!ctx || !ambientWanted || gen !== playGeneration) return false
+
+  const track = getTrackById(trackId)
+  const buffer = await loadTrackBuffer(ctx, track.id)
+  if (!buffer || !ambientWanted || gen !== playGeneration) return false
+
+  const prevSrc = ambientSource
+  const prevGain = ambientGain
+  if (prevSrc && prevGain) {
+    ambientSource = null
+    ambientGain = null
+    fadeOutAndStop(ctx, prevSrc, prevGain, fadeInSec)
+  }
+
+  const playDur = Math.min(track.duration, buffer.duration)
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  source.loop = ambientMode !== 'auto'
+  source.loopStart = 0
+  source.loopEnd = playDur
+
+  const gain = ctx.createGain()
+  const now = ctx.currentTime
+  gain.gain.setValueAtTime(0.0001, now)
+  gain.gain.linearRampToValueAtTime(ambientTargetVol, now + fadeInSec)
+
+  source.connect(gain)
+  gain.connect(ctx.destination)
+  source.start(now)
+
+  ambientSource = source
+  ambientGain = gain
+  trackStartedAt = now
+  activeTrackId = track.id
+
+  source.onended = () => {
+    if (ambientSource === source) {
+      ambientSource = null
+      ambientGain = null
+      notify()
+    }
+  }
+
+  if (ambientMode === 'auto') {
+    scheduleAutoNext(ctx, track.id, (playDur - CROSSFADE_SEC) * 1000, gen)
+  }
+
+  notify()
+  return true
+}
+
+/**
+ * Change le mode d'ambiance ('auto' | 'voyage-zen' | 'lofi-mystique'),
+ * le sauvegarde et active le son si nécessaire.
+ */
+export async function setAmbientMode(mode) {
+  if (!VALID_MODES.has(mode)) return
+  ambientMode = mode
+  try {
+    localStorage.setItem(MODE_PREF_KEY, mode)
+  } catch {
+    /* stockage indisponible */
+  }
+
+  if (!soundOn) {
+    soundOn = true
+    try {
+      sessionStorage.setItem(SOUND_PREF_KEY, 'on')
+    } catch {
+      /* stockage indisponible */
+    }
+  }
+
+  if (ambientSource && ambientGain && audioCtx) {
+    const targetId = mode === 'auto' ? activeTrackId : mode
+    if (targetId !== activeTrackId) {
+      playGeneration += 1
+      clearNextTrackTimer()
+      await playTrack(targetId, 1.0, playGeneration)
+      return
+    }
+    // Même piste en cours : bascule entre boucle simple et alternance auto
+    ambientSource.loop = mode !== 'auto'
+    clearNextTrackTimer()
+    if (mode === 'auto') {
+      const track = getTrackById(activeTrackId)
+      const buf = ambientBuffers.get(activeTrackId)
+      const playDur = buf ? Math.min(track.duration, buf.duration) : track.duration
+      const elapsed = Math.max(0, (audioCtx.currentTime - trackStartedAt) % playDur)
+      scheduleAutoNext(audioCtx, activeTrackId, (playDur - elapsed - CROSSFADE_SEC) * 1000, playGeneration)
+    }
+    notify()
+    return
+  }
+
+  notify()
+  await startAmbientLoop()
 }
 
 /**
@@ -193,44 +382,17 @@ export async function startAmbientLoop(volume = DEFAULT_AMBIENT_VOLUME) {
     return true
   }
 
-  const buffer = await loadAmbientBuffer(ctx)
-  if (!buffer || !ambientWanted) return false
-
-  // Double sécurité si un autre appel a déjà créé la source pendant le fetch
-  if (ambientSource) return true
-
-  const source = ctx.createBufferSource()
-  source.buffer = buffer
-  source.loop = true
-  // Bouclage exact sur les 48,000s (évite tout éventuel résidu d'encodage MP3)
-  source.loopStart = 0
-  source.loopEnd = Math.min(48.0, buffer.duration)
-
-  const gain = ctx.createGain()
-  const now = ctx.currentTime
-  gain.gain.setValueAtTime(0.0001, now)
-  gain.gain.linearRampToValueAtTime(ambientTargetVol, now + 1.8)
-
-  source.connect(gain)
-  gain.connect(ctx.destination)
-  source.start(now)
-
-  ambientSource = source
-  ambientGain = gain
-  source.onended = () => {
-    if (ambientSource === source) {
-      ambientSource = null
-      ambientGain = null
-      notify()
-    }
-  }
-  notify()
-  return true
+  playGeneration += 1
+  const gen = playGeneration
+  const initialId = ambientMode === 'auto' ? activeTrackId : ambientMode
+  return playTrack(initialId, 1.8, gen)
 }
 
 /** Coupe la boucle d'ambiance avec un fondu de sortie soyeux (0,65s). */
 export function stopAmbientLoop(fadeSec = 0.65) {
   ambientWanted = false
+  playGeneration += 1
+  clearNextTrackTimer()
   if (!ambientSource || !ambientGain || !audioCtx) return
 
   const src = ambientSource
@@ -239,27 +401,7 @@ export function stopAmbientLoop(fadeSec = 0.65) {
   ambientGain = null
   notify()
 
-  try {
-    const now = audioCtx.currentTime
-    g.gain.cancelScheduledValues(now)
-    g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now)
-    g.gain.linearRampToValueAtTime(0.0001, now + fadeSec)
-    setTimeout(() => {
-      try {
-        src.stop()
-        src.disconnect()
-        g.disconnect()
-      } catch {
-        // déjà arrêté
-      }
-    }, Math.ceil(fadeSec * 1000) + 60)
-  } catch {
-    try {
-      src.stop()
-    } catch {
-      // noop
-    }
-  }
+  fadeOutAndStop(audioCtx, src, g, fadeSec)
 }
 
 export function isAmbientPlaying() {

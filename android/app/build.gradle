@@ -18,8 +18,8 @@ android {
     defaultConfig {
         applicationId "com.jc69prod.cartesdemarc"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 2
-        versionName "1.0.1"
+        versionCode 3
+        versionName "1.0.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // Identifiant AdMob de l'appli. Par défaut : appli de TEST de Google.
         // Le vrai se met dans android/gradle.properties → ADMOB_APP_ID=ca-app-pub-…~…
