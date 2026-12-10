@@ -386,3 +386,22 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ─── Section Oracle ─── */
+.admin-dash-oracle .admin-dash-stats-grid { margin-bottom: 6px; }
+.admin-dash-subheading {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #d9b061;
+  margin: 18px 0 10px;
+}
+a.admin-dash-tool-link { text-decoration: none; }
+a.admin-dash-tool-link:hover { border-color: rgba(217,176,97,0.55); }
+.admin-dash-tool-sub {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.55);
+  text-align: center;
+  margin-top: -6px;
+}

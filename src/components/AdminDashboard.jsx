@@ -11,7 +11,9 @@
  * donc rien à toucher côté workflows métier — on remplace seulement la
  * porte d'entrée.
  */
+import { useEffect, useState } from 'react'
 import './AdminDashboard.css'
+import { supabase } from '../supabaseClient'
 
 const formatDateShort = (iso) => {
   if (!iso) return null
@@ -76,6 +78,44 @@ const ToolCard = ({ icon, label, count, onClick, accent }) => (
   </button>
 )
 
+
+// Lien vers une page du site ou un service externe, présenté comme une carte outil.
+const LinkCard = ({ icon, label, sub, href, external = true }) => (
+  <a
+    className="admin-dash-tool admin-dash-tool-link"
+    href={href}
+    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+  >
+    <span className="admin-dash-tool-icon">{icon}</span>
+    <span className="admin-dash-tool-label">{label}</span>
+    {sub && <span className="admin-dash-tool-sub">{sub}</span>}
+  </a>
+)
+
+// Identifiants Play Console de « Les Cartes de Marc » (compte JC69Prod) — pas secrets.
+const PLAY_CONSOLE_APP = 'https://play.google.com/console/u/0/developers/8645476973569224896/app/4974539492055020173'
+const ORACLE_PACKAGE = 'com.jc69prod.cartesdemarc'
+const SUPABASE_PROJECT = 'https://supabase.com/dashboard/project/jmklarbngqkwakogmsec'
+
+const euros = (cents) => ((cents || 0) / 100).toFixed(2).replace('.', ',') + ' €'
+
+// Chiffres clés de l'Oracle (7 derniers jours + depuis le lancement), rafraîchis toutes les minutes.
+function useOracleStats() {
+  const [stats, setStats] = useState(null)
+  useEffect(() => {
+    if (!supabase) return undefined
+    let alive = true
+    const load = async () => {
+      const { data, error } = await supabase.rpc('admin_oracle_stats', { p_days: 7 })
+      if (alive && !error) setStats(data)
+    }
+    load()
+    const t = setInterval(load, 60000)
+    return () => { alive = false; clearInterval(t) }
+  }, [])
+  return stats
+}
+
 export default function AdminDashboard({
   dbOrders: rawOrders,
   dbSponsors: rawSponsors,
@@ -125,6 +165,12 @@ export default function AdminDashboard({
   }).length
 
   const showInitButton = !dbProducts || dbProducts.length === 0
+
+  const oracle = useOracleStats()
+  const oracleLive = (oracle?.live || []).reduce((a, l) => a + (l.visitors || 0), 0)
+  const oracleVisitors = (oracle?.countries || []).reduce((a, c) => a + (c.visitors || 0), 0)
+  const oracleWeek = (oracle?.unlocks_daily || []).reduce((a, d) => a + d.paid + d.ad + d.free, 0)
+  const oracleCountries = (oracle?.countries || []).filter(c => c.iso2 !== '??').length
 
   return (
     <section className="admin-dashboard">
@@ -241,6 +287,60 @@ export default function AdminDashboard({
         </div>
       </div>
 
+      {/* ─── ORACLE — LES CARTES DE MARC ─────────────────────────── */}
+      <div className="admin-dash-section admin-dash-oracle">
+        <div className="admin-dash-section-header">
+          <h2>🔮 Oracle — Les Cartes de Marc</h2>
+          <span className="admin-dash-section-meta">Appli Android + pages /oracle du site</span>
+        </div>
+        <div className="admin-dash-stats-grid">
+          <StatTile icon="🟢" value={oracle ? oracleLive : '…'} label="En ce moment" />
+          <StatTile icon="👤" value={oracle ? oracleVisitors : '…'} label="Visiteurs (7 j)" />
+          <StatTile icon="🃏" value={oracle ? oracleWeek : '…'} label="Lectures (7 j)" />
+          <StatTile icon="🌍" value={oracle ? oracleCountries : '…'} label="Pays (7 j)" />
+          <StatTile icon="💶" value={oracle ? euros(oracle.unlocks_total?.cents) : '…'} label={`Ventes · ${oracle?.unlocks_total?.all ?? '…'} lectures au total`} />
+        </div>
+
+        <h3 className="admin-dash-subheading">Suivi &amp; réglages</h3>
+        <div className="admin-dash-grid admin-dash-grid-tools">
+          <LinkCard icon="📊" label="Statistiques en direct" sub="Carte, parcours, ventes" href="/oracle-stats.html" />
+          <ToolCard icon="🎟️" label="Codes promo" onClick={() => onOpenForm('oracle_promos_admin')} />
+          <LinkCard icon="🧑‍🔬" label="Testeurs (TestersCommunity)" sub="Avancement du test 14 jours" href="https://www.testerscommunity.com/dashboard" />
+        </div>
+
+        <h3 className="admin-dash-subheading">Pages de l'Oracle</h3>
+        <div className="admin-dash-grid admin-dash-grid-tools">
+          <LinkCard icon="🌙" label="Accueil Oracle" href="/oracle" />
+          <LinkCard icon="✝️" label="Tirage en croix" sub="Lecture payante" href="/oracle/croix" />
+          <LinkCard icon="☀️" label="Carte du jour" href="/oracle/jour" />
+          <LinkCard icon="⚖️" label="Oui ou Médite" href="/oracle/oui-medite" />
+          <LinkCard icon="📔" label="Journal" href="/oracle/journal" />
+          <LinkCard icon="🔐" label="Confidentialité" sub="Lien exigé par Google Play" href="/oracle/confidentialite" />
+        </div>
+
+        <h3 className="admin-dash-subheading">Google Play</h3>
+        <div className="admin-dash-grid admin-dash-grid-tools">
+          <LinkCard icon="🎛️" label="Play Console" sub="Tableau de bord de l'appli" href={`${PLAY_CONSOLE_APP}/app-dashboard`} />
+          <LinkCard icon="🧪" label="Tests fermés" sub="Versions & testeurs" href={`${PLAY_CONSOLE_APP}/closed-testing`} />
+          <LinkCard icon="📈" label="Statistiques Play" sub="Installations, pays" href={`${PLAY_CONSOLE_APP}/statistics`} />
+          <LinkCard icon="💬" label="Retours des testeurs" sub="Commentaires privés" href={`${PLAY_CONSOLE_APP}/user-feedback/beta-feedback`} />
+          <LinkCard icon="⭐" label="Avis publics" href={`${PLAY_CONSOLE_APP}/user-feedback/reviews`} />
+          <LinkCard icon="🩺" label="Plantages (Vitals)" href={`${PLAY_CONSOLE_APP}/vitals/crashes`} />
+          <LinkCard icon="🔗" label="Lien testeurs" sub="À partager" href={`https://play.google.com/apps/testing/${ORACLE_PACKAGE}`} />
+          <LinkCard icon="🛒" label="Fiche Play Store" href={`https://play.google.com/store/apps/details?id=${ORACLE_PACKAGE}`} />
+        </div>
+
+        <h3 className="admin-dash-subheading">Argent &amp; services</h3>
+        <div className="admin-dash-grid admin-dash-grid-tools">
+          <LinkCard icon="💳" label="Stripe" sub="Paiements carte (site)" href="https://dashboard.stripe.com/payments" />
+          <LinkCard icon="📺" label="AdMob" sub="Revenus des vidéos" href="https://admob.google.com/v2/home" />
+          <LinkCard icon="✨" label="Gemini (AI Studio)" sub="Clé & quota des lectures" href="https://aistudio.google.com/" />
+          <LinkCard icon="⚙️" label="Fonction serveur" sub="Logs oracle-reading" href={`${SUPABASE_PROJECT}/functions/oracle-reading/logs`} />
+          <LinkCard icon="🗄️" label="Base de données" sub="Déblocages & événements" href={`${SUPABASE_PROJECT}/editor`} />
+          <LinkCard icon="▲" label="Vercel" sub="Visites du site" href="https://vercel.com/mob-y-dick-s-projects/mob-y-dick/analytics" />
+        </div>
+      </div>
+
       {/* ─── GESTION DU CONTENU ──────────────────────────────────── */}
       <div className="admin-dash-section">
         <div className="admin-dash-section-header">
@@ -258,7 +358,6 @@ export default function AdminDashboard({
           <ToolCard icon="💬" label="Messages live" onClick={() => onOpenForm('donations_admin')} />
           <ToolCard icon="🧑‍🚀" label="Utilisateurs" count={dbUsers?.length || 0} onClick={() => onOpenForm('users_admin')} />
           <ToolCard icon="🫂" label="Teams Privées" onClick={() => onOpenForm('user_teams_admin')} />
-          <ToolCard icon="🔮" label="Codes promo Oracle" onClick={() => onOpenForm('oracle_promos_admin')} />
         </div>
       </div>
     </section>
