@@ -1356,9 +1356,12 @@ main.with-admin-banner {
 
 /* Visual Editor Forms Premium Adaptability */
 .admin-visual-modal {
-  max-width: 550px !important;
   border: 2px solid var(--border-accent) !important;
   box-shadow: 0 0 40px rgba(255, 85, 0, 0.25) !important;
+}
+
+.admin-visual-modal:not(.wide) {
+  max-width: 550px;
 }
 
 /* ─── Admin & Checkout Modals Overlays ─── */
@@ -1395,7 +1398,7 @@ main.with-admin-banner {
   color: #fff;
 }
 
-/* Wider variant for list-heavy admin modals (orders, sponsors, users) */
+/* Wider variant for list-heavy admin modals (orders, sponsors, users, promo codes) */
 .admin-panel.wide {
   max-width: 1100px;
   /* Always leaves ~20px breathing room on each side of the viewport */
@@ -1404,7 +1407,10 @@ main.with-admin-banner {
 
 @media (max-width: 768px) {
   .admin-login, .admin-panel, .admin-panel.wide {
-    padding: 20px;
+    padding: 18px 16px;
+  }
+  .admin-panel.wide {
+    width: 100%;
   }
 }
 
@@ -1437,6 +1443,7 @@ main.with-admin-banner {
 
 .admin-header h2 {
   margin: 0;
+  padding-right: 36px;
   font-family: var(--font-heading);
   color: #fff;
   font-size: 1.5rem;

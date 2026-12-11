@@ -55,8 +55,10 @@ export default function OraclePromoAdmin() {
   const [unlocks, setUnlocks] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [formError, setFormError] = useState('')
   const [form, setForm] = useState(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
+  const [copiedCode, setCopiedCode] = useState('')
 
   const reload = () =>
     fetchAll().then((r) => {
@@ -92,25 +94,37 @@ export default function OraclePromoAdmin() {
     }
   }, [unlocks])
 
+  const copyCode = async (code) => {
+    try {
+      await navigator.clipboard?.writeText(code)
+      setCopiedCode(code)
+      setTimeout(() => {
+        setCopiedCode((prev) => (prev === code ? '' : prev))
+      }, 1500)
+    } catch {
+      // Clipboard indisponible (HTTP local ou permission refusée)
+    }
+  }
+
   const createCode = async (e) => {
     e.preventDefault()
     const code = form.code.trim().toUpperCase()
     if (!/^[A-Z0-9_-]{3,32}$/.test(code)) {
-      setError('Le code doit faire 3 à 32 caractères : lettres, chiffres, - ou _ (sans espace ni accent).')
+      setFormError('Le code doit faire 3 à 32 caractères : lettres, chiffres, - ou _ (sans espace ni accent).')
       return
     }
     const discount = Number(form.discount)
     if (!Number.isInteger(discount) || discount < 1 || discount > 100) {
-      setError('La réduction doit être un nombre entier entre 1 et 100 %.')
+      setFormError('La réduction doit être un nombre entier entre 1 et 100 %.')
       return
     }
     const maxUses = form.maxUses === '' ? null : Number(form.maxUses)
     if (maxUses !== null && (!Number.isInteger(maxUses) || maxUses < 1)) {
-      setError('Le nombre d’utilisations doit être un entier positif (ou vide pour illimité).')
+      setFormError('Le nombre d’utilisations doit être un entier positif (ou vide pour illimité).')
       return
     }
     setSaving(true)
-    setError('')
+    setFormError('')
     const { data: auth } = await supabase.auth.getUser()
     const { error: insErr } = await supabase.from('oracle_promo_codes').insert({
       code,
@@ -122,7 +136,7 @@ export default function OraclePromoAdmin() {
     })
     setSaving(false)
     if (insErr) {
-      setError(insErr.code === '23505' ? `Le code ${code} existe déjà.` : insErr.message)
+      setFormError(insErr.code === '23505' ? `Le code ${code} existe déjà.` : insErr.message)
       return
     }
     setForm(EMPTY_FORM)
@@ -159,6 +173,78 @@ export default function OraclePromoAdmin() {
         <div><strong>{stats.free}</strong><span>offertes (code 100 %)</span></div>
         <div><strong>{euros(stats.revenue)}</strong><span>encaissé (brut)</span></div>
         <div><strong>{stats.last30}</strong><span>sur 30 jours</span></div>
+      </div>
+
+      {error && <p className="opa-error" role="alert">{error}</p>}
+
+      <div className="opa-section">
+        <h3 className="opa-list-title">🎟️ Codes ({codes.length})</h3>
+        {loading ? (
+          <p className="opa-muted">Chargement…</p>
+        ) : codes.length === 0 ? (
+          <p className="opa-muted">
+            Aucun code. Si la liste reste vide alors que TEST26 devrait exister, la migration v41 n’a pas encore été
+            appliquée sur la base.
+          </p>
+        ) : (
+          <div className="opa-table-wrap">
+            <table className="opa-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Réduction</th>
+                  <th>Utilisations</th>
+                  <th>Fin</th>
+                  <th>Statut</th>
+                  <th>Note</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {codes.map((c) => {
+                  const st = statusOf(c)
+                  return (
+                    <tr key={c.code}>
+                      <td className="opa-code" data-label="Code">
+                        <button
+                          type="button"
+                          className="opa-code-btn"
+                          onClick={() => copyCode(c.code)}
+                          title="Cliquer pour copier le code"
+                        >
+                          <span>{c.code}</span>
+                          <span className="opa-code-copy">{copiedCode === c.code ? '✓ Copié' : '📋'}</span>
+                        </button>
+                      </td>
+                      <td data-label="Réduction">{c.discount_percent === 100 ? 'Offert' : `−${c.discount_percent} %`}</td>
+                      <td data-label="Utilisations">
+                        {c.uses_count}
+                        {c.max_uses != null ? ` / ${c.max_uses}` : ''}
+                      </td>
+                      <td data-label="Fin">{fmtDate(c.expires_at)}</td>
+                      <td data-label="Statut">
+                        <span className={`opa-badge opa-badge-${st.cls}`}>{st.label}</span>
+                      </td>
+                      <td className={`opa-note ${!c.note ? 'opa-note-empty' : ''}`} data-label="Note">
+                        {c.note || '—'}
+                      </td>
+                      <td className="opa-actions" data-label="Actions">
+                        <div className="opa-actions-inner">
+                          <button type="button" className="btn btn-ghost btn-sm" onClick={() => toggleActive(c)}>
+                            {c.is_active ? 'Désactiver' : 'Activer'}
+                          </button>
+                          <button type="button" className="btn btn-ghost btn-sm opa-danger" onClick={() => removeCode(c)}>
+                            Supprimer
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       <form className="opa-form" onSubmit={createCode}>
@@ -209,66 +295,11 @@ export default function OraclePromoAdmin() {
             />
           </label>
         </div>
+        {formError && <p className="opa-error" role="alert">{formError}</p>}
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {saving ? 'Création…' : 'Créer le code'}
         </button>
       </form>
-
-      {error && <p className="opa-error" role="alert">{error}</p>}
-
-      <h3 className="opa-list-title">🎟️ Codes ({codes.length})</h3>
-      {loading ? (
-        <p className="opa-muted">Chargement…</p>
-      ) : codes.length === 0 ? (
-        <p className="opa-muted">
-          Aucun code. Si la liste reste vide alors que TEST26 devrait exister, la migration v41 n’a pas encore été
-          appliquée sur la base.
-        </p>
-      ) : (
-        <div className="opa-table-wrap">
-          <table className="opa-table">
-            <thead>
-              <tr>
-                <th>Code</th>
-                <th>Réduction</th>
-                <th>Utilisations</th>
-                <th>Fin</th>
-                <th>Statut</th>
-                <th>Note</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {codes.map((c) => {
-                const st = statusOf(c)
-                return (
-                  <tr key={c.code}>
-                    <td className="opa-code">{c.code}</td>
-                    <td>{c.discount_percent === 100 ? 'Offert' : `−${c.discount_percent} %`}</td>
-                    <td>
-                      {c.uses_count}
-                      {c.max_uses != null ? ` / ${c.max_uses}` : ''}
-                    </td>
-                    <td>{fmtDate(c.expires_at)}</td>
-                    <td>
-                      <span className={`opa-badge opa-badge-${st.cls}`}>{st.label}</span>
-                    </td>
-                    <td className="opa-note">{c.note || ''}</td>
-                    <td className="opa-actions">
-                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => toggleActive(c)}>
-                        {c.is_active ? 'Désactiver' : 'Activer'}
-                      </button>
-                      <button type="button" className="btn btn-ghost btn-sm opa-danger" onClick={() => removeCode(c)}>
-                        Supprimer
-                      </button>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
     </div>
   )
 }

@@ -3,9 +3,10 @@
   flex-direction: column;
   gap: 18px;
   text-align: left;
-  max-height: 75vh;
-  overflow-y: auto;
-  padding-right: 4px;
+}
+
+.opa > * {
+  flex-shrink: 0;
 }
 
 .opa-intro {
@@ -21,7 +22,7 @@
 
 .opa-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -45,6 +46,12 @@
   color: var(--text-muted);
 }
 
+.opa-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .opa-form {
   padding: 16px;
   border-radius: 12px;
@@ -63,8 +70,8 @@
 
 .opa-form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .opa-form-grid label {
@@ -73,14 +80,19 @@
   gap: 4px;
   font-size: 0.78rem;
   color: var(--text-secondary);
+  min-width: 0;
 }
 
 .opa-form-grid input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 9px 10px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: #0a0a0a;
   color: var(--text-primary);
+  color-scheme: dark;
   font-size: 0.9rem;
 }
 
@@ -110,40 +122,84 @@
 
 .opa-table-wrap {
   overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .opa-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 }
 
 .opa-table th {
   text-align: left;
-  padding: 8px 10px;
+  padding: 11px 12px;
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.03);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
 }
 
 .opa-table td {
-  padding: 10px;
+  padding: 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   vertical-align: middle;
+  color: var(--text-primary);
 }
 
-.opa-code {
-  font-family: monospace;
+.opa-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.opa-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.opa-code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(217, 176, 97, 0.38);
+  background: rgba(217, 176, 97, 0.14);
+  color: #ffe09c;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.06em;
+  cursor: pointer;
+  text-transform: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.opa-code-btn:hover {
+  background: rgba(217, 176, 97, 0.24);
+  border-color: rgba(217, 176, 97, 0.65);
+}
+
+.opa-code-copy {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(255, 224, 156, 0.8);
+  letter-spacing: 0;
 }
 
 .opa-note {
-  color: var(--text-muted);
-  max-width: 220px;
+  color: var(--text-secondary);
+  max-width: 260px;
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+.opa-note-empty {
+  color: rgba(255, 255, 255, 0.25);
 }
 
 .opa-actions {
@@ -151,10 +207,16 @@
   text-align: right;
 }
 
+.opa-actions-inner {
+  display: inline-flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
 .opa-actions .btn {
-  padding: 5px 10px;
-  font-size: 0.75rem;
-  margin-left: 6px;
+  padding: 6px 11px;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
 }
 
 .opa-danger {
@@ -164,10 +226,11 @@
 
 .opa-badge {
   display: inline-block;
-  padding: 2px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .opa-badge-on {
@@ -178,4 +241,103 @@
 .opa-badge-off {
   background: rgba(255, 255, 255, 0.08);
   color: var(--text-muted);
+}
+
+@media (max-width: 720px) {
+  .opa-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .opa-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .opa-table-wrap {
+    border: none;
+    background: transparent;
+    overflow-x: visible;
+  }
+
+  .opa-table thead {
+    display: none;
+  }
+
+  .opa-table,
+  .opa-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opa-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .opa-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    border: none;
+    font-size: 0.88rem;
+  }
+
+  .opa-table td::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .opa-table td.opa-code {
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .opa-table td.opa-code::before,
+  .opa-table td.opa-actions::before {
+    display: none;
+  }
+
+  .opa-table td.opa-note {
+    align-items: flex-start;
+    max-width: none;
+    text-align: right;
+  }
+
+  .opa-table td.opa-note-empty {
+    display: none;
+  }
+
+  .opa-table td.opa-actions {
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .opa-table td.opa-actions .opa-actions-inner {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .opa-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .opa-form .btn {
+    width: 100%;
+  }
 }

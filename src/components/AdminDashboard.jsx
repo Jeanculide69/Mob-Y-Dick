@@ -167,6 +167,7 @@ export default function AdminDashboard({
   const showInitButton = !dbProducts || dbProducts.length === 0
 
   const oracle = useOracleStats()
+  const [oracleOpen, setOracleOpen] = useState(false)
   const oracleLive = (oracle?.live || []).reduce((a, l) => a + (l.visitors || 0), 0)
   const oracleVisitors = (oracle?.countries || []).reduce((a, c) => a + (c.visitors || 0), 0)
   const oracleWeek = (oracle?.unlocks_daily || []).reduce((a, d) => a + d.paid + d.ad + d.free, 0)
@@ -287,60 +288,6 @@ export default function AdminDashboard({
         </div>
       </div>
 
-      {/* ─── ORACLE — LES CARTES DE MARC ─────────────────────────── */}
-      <div className="admin-dash-section admin-dash-oracle">
-        <div className="admin-dash-section-header">
-          <h2>🔮 Oracle — Les Cartes de Marc</h2>
-          <span className="admin-dash-section-meta">Appli Android + pages /oracle du site</span>
-        </div>
-        <div className="admin-dash-stats-grid">
-          <StatTile icon="🟢" value={oracle ? oracleLive : '…'} label="En ce moment" />
-          <StatTile icon="👤" value={oracle ? oracleVisitors : '…'} label="Visiteurs (7 j)" />
-          <StatTile icon="🃏" value={oracle ? oracleWeek : '…'} label="Lectures (7 j)" />
-          <StatTile icon="🌍" value={oracle ? oracleCountries : '…'} label="Pays (7 j)" />
-          <StatTile icon="💶" value={oracle ? euros(oracle.unlocks_total?.cents) : '…'} label={`Ventes · ${oracle?.unlocks_total?.all ?? '…'} lectures au total`} />
-        </div>
-
-        <h3 className="admin-dash-subheading">Suivi &amp; réglages</h3>
-        <div className="admin-dash-grid admin-dash-grid-tools">
-          <LinkCard icon="📊" label="Statistiques en direct" sub="Carte, parcours, ventes" href="/oracle-stats.html" />
-          <ToolCard icon="🎟️" label="Codes promo" onClick={() => onOpenForm('oracle_promos_admin')} />
-          <LinkCard icon="🧑‍🔬" label="Testeurs (TestersCommunity)" sub="Avancement du test 14 jours" href="https://www.testerscommunity.com/dashboard" />
-        </div>
-
-        <h3 className="admin-dash-subheading">Pages de l'Oracle</h3>
-        <div className="admin-dash-grid admin-dash-grid-tools">
-          <LinkCard icon="🌙" label="Accueil Oracle" href="/oracle" />
-          <LinkCard icon="✝️" label="Tirage en croix" sub="Lecture payante" href="/oracle/croix" />
-          <LinkCard icon="☀️" label="Carte du jour" href="/oracle/jour" />
-          <LinkCard icon="⚖️" label="Oui ou Médite" href="/oracle/oui-medite" />
-          <LinkCard icon="📔" label="Journal" href="/oracle/journal" />
-          <LinkCard icon="🔐" label="Confidentialité" sub="Lien exigé par Google Play" href="/oracle/confidentialite" />
-        </div>
-
-        <h3 className="admin-dash-subheading">Google Play</h3>
-        <div className="admin-dash-grid admin-dash-grid-tools">
-          <LinkCard icon="🎛️" label="Play Console" sub="Tableau de bord de l'appli" href={`${PLAY_CONSOLE_APP}/app-dashboard`} />
-          <LinkCard icon="🧪" label="Tests fermés" sub="Versions & testeurs" href={`${PLAY_CONSOLE_APP}/closed-testing`} />
-          <LinkCard icon="📈" label="Statistiques Play" sub="Installations, pays" href={`${PLAY_CONSOLE_APP}/statistics`} />
-          <LinkCard icon="💬" label="Retours des testeurs" sub="Commentaires privés" href={`${PLAY_CONSOLE_APP}/user-feedback/beta-feedback`} />
-          <LinkCard icon="⭐" label="Avis publics" href={`${PLAY_CONSOLE_APP}/user-feedback/reviews`} />
-          <LinkCard icon="🩺" label="Plantages (Vitals)" href={`${PLAY_CONSOLE_APP}/vitals/crashes`} />
-          <LinkCard icon="🔗" label="Lien testeurs" sub="À partager" href={`https://play.google.com/apps/testing/${ORACLE_PACKAGE}`} />
-          <LinkCard icon="🛒" label="Fiche Play Store" href={`https://play.google.com/store/apps/details?id=${ORACLE_PACKAGE}`} />
-        </div>
-
-        <h3 className="admin-dash-subheading">Argent &amp; services</h3>
-        <div className="admin-dash-grid admin-dash-grid-tools">
-          <LinkCard icon="💳" label="Stripe" sub="Paiements carte (site)" href="https://dashboard.stripe.com/payments" />
-          <LinkCard icon="📺" label="AdMob" sub="Revenus des vidéos" href="https://admob.google.com/v2/home" />
-          <LinkCard icon="✨" label="Gemini (AI Studio)" sub="Clé & quota des lectures" href="https://aistudio.google.com/" />
-          <LinkCard icon="⚙️" label="Fonction serveur" sub="Logs oracle-reading" href={`${SUPABASE_PROJECT}/functions/oracle-reading/logs`} />
-          <LinkCard icon="🗄️" label="Base de données" sub="Déblocages & événements" href={`${SUPABASE_PROJECT}/editor`} />
-          <LinkCard icon="▲" label="Vercel" sub="Visites du site" href="https://vercel.com/mob-y-dick-s-projects/mob-y-dick/analytics" />
-        </div>
-      </div>
-
       {/* ─── GESTION DU CONTENU ──────────────────────────────────── */}
       <div className="admin-dash-section">
         <div className="admin-dash-section-header">
@@ -359,6 +306,81 @@ export default function AdminDashboard({
           <ToolCard icon="🧑‍🚀" label="Utilisateurs" count={dbUsers?.length || 0} onClick={() => onOpenForm('users_admin')} />
           <ToolCard icon="🫂" label="Teams Privées" onClick={() => onOpenForm('user_teams_admin')} />
         </div>
+      </div>
+
+      {/* ─── ORACLE — LES CARTES DE MARC ─────────────────────────── */}
+      <div className={`admin-dash-section admin-dash-oracle ${oracleOpen ? 'is-open' : ''}`}>
+        <button
+          type="button"
+          className="admin-dash-oracle-toggle"
+          aria-expanded={oracleOpen}
+          aria-controls="admin-oracle-panel"
+          onClick={() => setOracleOpen((open) => !open)}
+        >
+          <div className="admin-dash-oracle-toggle-left">
+            <span className="admin-dash-oracle-title">🔮 Oracle — Les Cartes de Marc</span>
+            <span className="admin-dash-section-meta">Appli Android + pages /oracle du site</span>
+          </div>
+          <div className="admin-dash-oracle-toggle-right">
+            {oracle && !oracleOpen && (
+              <span className="admin-dash-oracle-pill">
+                🟢 {oracleLive} · 💶 {euros(oracle.unlocks_total?.cents)}
+              </span>
+            )}
+            <span className="admin-dash-oracle-chevron" aria-hidden="true">▾</span>
+          </div>
+        </button>
+
+        {oracleOpen && (
+          <div id="admin-oracle-panel" className="admin-dash-oracle-body">
+            <div className="admin-dash-stats-grid">
+              <StatTile icon="🟢" value={oracle ? oracleLive : '…'} label="En ce moment" />
+              <StatTile icon="👤" value={oracle ? oracleVisitors : '…'} label="Visiteurs (7 j)" />
+              <StatTile icon="🃏" value={oracle ? oracleWeek : '…'} label="Lectures (7 j)" />
+              <StatTile icon="🌍" value={oracle ? oracleCountries : '…'} label="Pays (7 j)" />
+              <StatTile icon="💶" value={oracle ? euros(oracle.unlocks_total?.cents) : '…'} label={`Ventes · ${oracle?.unlocks_total?.all ?? '…'} lectures au total`} />
+            </div>
+
+            <h3 className="admin-dash-subheading">Suivi &amp; réglages</h3>
+            <div className="admin-dash-grid admin-dash-grid-tools">
+              <LinkCard icon="📊" label="Statistiques en direct" sub="Carte, parcours, ventes" href="/oracle-stats.html" />
+              <ToolCard icon="🎟️" label="Codes promo" onClick={() => onOpenForm('oracle_promos_admin')} />
+              <LinkCard icon="🧑‍🔬" label="Testeurs (TestersCommunity)" sub="Avancement du test 14 jours" href="https://www.testerscommunity.com/dashboard" />
+            </div>
+
+            <h3 className="admin-dash-subheading">Pages de l'Oracle</h3>
+            <div className="admin-dash-grid admin-dash-grid-tools">
+              <LinkCard icon="🌙" label="Accueil Oracle" href="/oracle" />
+              <LinkCard icon="✝️" label="Tirage en croix" sub="Lecture payante" href="/oracle/croix" />
+              <LinkCard icon="☀️" label="Carte du jour" href="/oracle/jour" />
+              <LinkCard icon="⚖️" label="Oui ou Médite" href="/oracle/oui-medite" />
+              <LinkCard icon="📔" label="Journal" href="/oracle/journal" />
+              <LinkCard icon="🔐" label="Confidentialité" sub="Lien exigé par Google Play" href="/oracle/confidentialite" />
+            </div>
+
+            <h3 className="admin-dash-subheading">Google Play</h3>
+            <div className="admin-dash-grid admin-dash-grid-tools">
+              <LinkCard icon="🎛️" label="Play Console" sub="Tableau de bord de l'appli" href={`${PLAY_CONSOLE_APP}/app-dashboard`} />
+              <LinkCard icon="🧪" label="Tests fermés" sub="Versions & testeurs" href={`${PLAY_CONSOLE_APP}/closed-testing`} />
+              <LinkCard icon="📈" label="Statistiques Play" sub="Installations, pays" href={`${PLAY_CONSOLE_APP}/statistics`} />
+              <LinkCard icon="💬" label="Retours des testeurs" sub="Commentaires privés" href={`${PLAY_CONSOLE_APP}/user-feedback/beta-feedback`} />
+              <LinkCard icon="⭐" label="Avis publics" href={`${PLAY_CONSOLE_APP}/user-feedback/reviews`} />
+              <LinkCard icon="🩺" label="Plantages (Vitals)" href={`${PLAY_CONSOLE_APP}/vitals/crashes`} />
+              <LinkCard icon="🔗" label="Lien testeurs" sub="À partager" href={`https://play.google.com/apps/testing/${ORACLE_PACKAGE}`} />
+              <LinkCard icon="🛒" label="Fiche Play Store" href={`https://play.google.com/store/apps/details?id=${ORACLE_PACKAGE}`} />
+            </div>
+
+            <h3 className="admin-dash-subheading">Argent &amp; services</h3>
+            <div className="admin-dash-grid admin-dash-grid-tools">
+              <LinkCard icon="💳" label="Stripe" sub="Paiements carte (site)" href="https://dashboard.stripe.com/payments" />
+              <LinkCard icon="📺" label="AdMob" sub="Revenus des vidéos" href="https://admob.google.com/v2/home" />
+              <LinkCard icon="✨" label="Gemini (AI Studio)" sub="Clé & quota des lectures" href="https://aistudio.google.com/" />
+              <LinkCard icon="⚙️" label="Fonction serveur" sub="Logs oracle-reading" href={`${SUPABASE_PROJECT}/functions/oracle-reading/logs`} />
+              <LinkCard icon="🗄️" label="Base de données" sub="Déblocages & événements" href={`${SUPABASE_PROJECT}/editor`} />
+              <LinkCard icon="▲" label="Vercel" sub="Visites du site" href="https://vercel.com/mob-y-dick-s-projects/mob-y-dick/analytics" />
+            </div>
+          </div>
+        )}
       </div>
     </section>
   )
