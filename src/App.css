@@ -47,6 +47,7 @@
   position: sticky;
   top: 0;
   z-index: 1000;
+  padding-top: env(safe-area-inset-top, 0px);
   border-radius: 0;
   border-left: 0;
   border-right: 0;
@@ -818,7 +819,7 @@
 
   .nav-links {
     position: fixed;
-    top: 64px;
+    top: calc(64px + env(safe-area-inset-top, 0px));
     left: 0;
     right: 0;
     bottom: 0;
@@ -2095,6 +2096,46 @@ select option {
   font-family: var(--font-heading);
   text-transform: uppercase;
   letter-spacing: 1px;
+}
+
+.nav-pwa-btn {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .nav-pwa-btn {
+    display: flex;
+    color: var(--accent-light);
+    background: rgba(255, 85, 0, 0.08);
+    border: 1px solid rgba(255, 85, 0, 0.25);
+    border-radius: 10px;
+    margin-top: 6px;
+  }
+}
+
+.footer-pwa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 85, 0, 0.12);
+  border: 1px solid rgba(255, 85, 0, 0.35);
+  color: var(--accent-light);
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.footer-pwa-btn:hover {
+  background: rgba(255, 85, 0, 0.22);
+  border-color: var(--accent);
+  color: #fff;
+  transform: translateY(-1px);
 }
 
 /* ─── Shop Disclaimer Banner & Sponsors Page Responsivity ─── */

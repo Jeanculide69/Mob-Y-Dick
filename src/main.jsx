@@ -7,6 +7,7 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { ToastProvider } from './components/Toast.jsx'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
+import './utils/usePwaInstall.js'
 
 // ─── Sentry — Error monitoring ───
 // Active uniquement en prod et si la DSN est définie dans les env vars.
@@ -56,3 +57,9 @@ createRoot(document.getElementById('root')).render(
   </>
   // </StrictMode>,
 )
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  })
+}

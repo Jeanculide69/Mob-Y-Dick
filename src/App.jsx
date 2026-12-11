@@ -10,6 +10,8 @@ import ProfilePage from './components/ProfilePage'
 import RiderPage from './components/RiderPage'
 import VideoBackgroundDual from './components/VideoBackgroundDual'
 import MotoPage from './components/MotoPage'
+import PwaInstallPrompt from './components/PwaInstallPrompt'
+import { usePwaInstall } from './utils/usePwaInstall'
 // StripeOrderCheckout lazy-loaded (Stripe SDK ~50 KB, seulement utilisé
 // dans le flow boutique → pas de raison de bundler en eager).
 const StripeOrderCheckout = lazy(() => import('./components/StripeOrderCheckout'))
@@ -480,6 +482,7 @@ function App() {
   const activeTab = raceTabActive ? 'race' : (PATH_TO_TAB[location.pathname] || 'home')
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const pwa = usePwaInstall()
   const [isAdmin, setIsAdmin] = useState(false)
   const [isModerator, setIsModerator] = useState(false)
   const [session, setSession] = useState(null)
@@ -1614,6 +1617,15 @@ function App() {
                 🔑 Connexion
               </button>
             )}
+            {pwa.canInstall && (
+              <button
+                type="button"
+                className="nav-link nav-pwa-btn"
+                onClick={() => { setMobileMenuOpen(false); pwa.triggerInstall() }}
+              >
+                📲 Installer l&apos;app
+              </button>
+            )}
           </nav>
         </div>
       </header>
@@ -2615,6 +2627,15 @@ function App() {
               <img src="/QRCODEMYD.png" alt="QR Code Mob Y Dick" />
             </div>
             <span>Version Mobile</span>
+            {pwa.canInstall && (
+              <button
+                type="button"
+                className="footer-pwa-btn"
+                onClick={pwa.triggerInstall}
+              >
+                📲 Installer l&apos;app
+              </button>
+            )}
           </div>
         </div>
         <div className="footer-bottom container">
@@ -2635,6 +2656,7 @@ function App() {
 
       {/* ─── Live Chat (global — visible sur toutes les pages) ─── */}
       <LiveChat session={session} profile={profile} canModerate={hasPermission('moderate_content')} />
+      <PwaInstallPrompt activeTab={activeTab} />
 
       {/* ─── Moto Profile Page (overlay) ─── */}
       {viewingMotoNumber && (
